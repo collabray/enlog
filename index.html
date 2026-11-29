@@ -1,0 +1,1563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f1f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f2747" media="(prefers-color-scheme: dark)">
+<meta name="description" content="EngLog is a daily logbook for graduate engineers. Record your work with photos, calculations and drawings, link it to competencies, and export it for your professional registration.">
+<title>EngLog - Engineer's logbook</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>try{var t=localStorage.getItem("englog.theme");if(t&&/^[a-z]+$/.test(t)&&t!=="blueprint")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<meta name="apple-mobile-web-app-title" content="EngLog">
+<style>
+/* ---------- Tokens: light = drafting vellum, dark = blueprint ---------- */
+:root{
+  --sheet:#f1f4ef; --panel:#fbfcf9; --ink:#17202e; --muted:#566274;
+  --frame:#17202e; --rule:#b9c4cf; --grid:rgba(27,74,153,.07); --grid-major:rgba(27,74,153,.12);
+  --blue:#1b4a99; --blue-soft:#dde8f7; --on-blue:#ffffff;
+  --hi:#f5c400; --hi-ink:#17202e; --hi-soft:#fff3bf;
+  --ok:#1f7a45; --danger:#b3261e; --stripe:#17202e; --hi-hover:#ffd633;
+  --bar:var(--panel); --on-bar:var(--ink); --on-bar-2:var(--muted); --sel-bg:var(--ink); --sel-fg:var(--panel); --shadow:none;
+  --head:"Bahnschrift","DIN Alternate","DIN Condensed","Avenir Next Condensed","Roboto Condensed","sans-serif-condensed","Arial Narrow",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:3px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --sheet:#0f2747; --panel:#12305a; --ink:#eaf1ff; --muted:#a9bddb;
+    --frame:#cfe0ff; --rule:#3d6aa8; --grid:rgba(160,200,255,.07); --grid-major:rgba(160,200,255,.13);
+    --blue:#9cc2ff; --blue-soft:#1a3d70; --on-blue:#0b1f3d;
+    --hi-soft:rgba(245,196,0,.16);
+    --ok:#6fd49a; --danger:#ff9a90;
+  }
+}
+/* ---------- Optional themes (Settings > Colour theme) ---------- */
+:root[data-theme="clean"],:root[data-theme="forest"],:root[data-theme="indigo"],:root[data-theme="graphite"]{
+  --head:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:10px; --grid:transparent; --grid-major:transparent; --on-bar:#ffffff; --on-bar-2:rgba(255,255,255,.82);
+  --sel-bg:var(--blue); --sel-fg:var(--on-blue); --shadow:0 1px 2px rgba(20,33,43,.08),0 6px 18px rgba(20,33,43,.07);
+}
+:root[data-theme="clean"]{color-scheme:light;
+  --bar:#0f766e; --sheet:#e8eff1; --panel:#ffffff; --ink:#14212b; --muted:#566673; --frame:#b6c4cd; --rule:#8c9eac;
+  --blue:#0f766e; --blue-soft:#d9efec; --on-blue:#ffffff; --hi:#f5a524; --hi-ink:#14212b; --hi-hover:#ffb93d; --hi-soft:#fdf0d4;
+  --ok:#1f7a45; --danger:#b42318; --stripe:#14212b}
+:root[data-theme="forest"]{color-scheme:light;
+  --bar:#1f6b3a; --sheet:#e7efe5; --panel:#fbfdfa; --ink:#18291e; --muted:#53655a; --frame:#b5c6b9; --rule:#8aa08f;
+  --blue:#1f6b3a; --blue-soft:#dcefdf; --on-blue:#ffffff; --hi:#f0c030; --hi-ink:#18291e; --hi-hover:#f7cf55; --hi-soft:#faf0c8;
+  --ok:#1f7a45; --danger:#b3261e; --stripe:#18291e}
+:root[data-theme="indigo"]{color-scheme:light;
+  --bar:#4338ca; --sheet:#ecedf9; --panel:#ffffff; --ink:#1a1d33; --muted:#5a5f82; --frame:#c4c8e4; --rule:#959bc6;
+  --blue:#4338ca; --blue-soft:#e5e6fa; --on-blue:#ffffff; --hi:#fbbf24; --hi-ink:#1a1d33; --hi-hover:#fcca4f; --hi-soft:#fdf1cd;
+  --ok:#1f7a45; --danger:#b42318; --stripe:#1a1d33}
+:root[data-theme="graphite"]{color-scheme:dark;
+  --bar:#1b1f25; --sheet:#121418; --panel:#1b1f25; --shadow:0 1px 2px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.35); --ink:#edf0f4; --muted:#a3adba; --frame:#363d47; --rule:#5d6876;
+  --blue:#79bbff; --blue-soft:#232a33; --on-blue:#0a1522; --hi:#ff9d42; --hi-ink:#1a1006; --hi-hover:#ffb066; --hi-soft:rgba(255,157,66,.15);
+  --ok:#6fd49a; --danger:#ff8f85; --stripe:#121418}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;color:var(--ink);background-color:var(--sheet);
+  background-image:
+    linear-gradient(var(--grid-major) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-major) 1px,transparent 1px),
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+  font:16px/1.5 var(--body);
+}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px;box-shadow:0 0 0 5px var(--frame)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--hi);color:var(--hi-ink);padding:8px 12px;z-index:99;border-radius:var(--r)}
+.skip:focus{left:8px}
+
+/* ---------- Header ---------- */
+.top{border-bottom:1.5px solid var(--frame);background:var(--bar);color:var(--on-bar)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;font-size:1.5rem;letter-spacing:.01em;line-height:1}
+.brand small{display:block;font:400 .78rem/1.2 var(--body);color:var(--on-bar-2);letter-spacing:0;margin-top:3px}
+.brand svg{flex:none}
+#hdrStats{margin-left:auto;text-align:right;font-family:var(--head);font-size:1rem;font-variant-numeric:tabular-nums;color:var(--on-bar-2);line-height:1.2}
+#hdrStats b{color:var(--on-bar);font-size:1.15rem}
+
+/* ---------- Navigation ---------- */
+.tabs{width:calc(100% - 32px);max-width:948px;margin:14px auto;display:flex;background:var(--panel);border:1.5px solid var(--frame);border-radius:var(--r);overflow:hidden}
+.tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 8px;background:none;border:0;border-right:1px solid var(--rule);color:var(--ink);font:600 .98rem var(--head);letter-spacing:.01em;cursor:pointer}
+.tabs button:last-child{border-right:0}
+.tabs button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current="page"]{background:var(--sel-bg);color:var(--sel-fg)}
+.tabs button:not([aria-current="page"]):hover{background:var(--blue-soft)}
+@media (max-width:719px){
+  .tabs{position:fixed;left:0;right:0;bottom:0;margin:0;width:auto;max-width:none;border-radius:0;border-width:1.5px 0 0;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+  .tabs button{flex-direction:column;gap:2px;padding:8px 2px 7px;font-size:.78rem}
+  main.wrap{padding-bottom:96px}
+  .brand small{display:none}
+}
+
+/* ---------- Page structure ---------- */
+main.wrap{padding-top:4px;padding-bottom:48px}
+h1{font:700 1.7rem/1.15 var(--head);letter-spacing:.005em;margin:6px 0 4px}
+.lede{color:var(--muted);margin:0 0 16px;max-width:60ch}
+.panel{background:var(--panel);border:1.5px solid var(--frame);border-radius:var(--r);margin-bottom:16px}
+.panel-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 14px;border-bottom:1.5px solid var(--frame);font:700 1.1rem var(--head)}
+.panel-h span:last-child{font:400 .9rem var(--body);color:var(--muted)}
+.panel-b{padding:14px}
+.note{font-size:.9rem;color:var(--muted);margin:4px 0 0;max-width:62ch}
+.panel,.entry,.readouts{box-shadow:var(--shadow)}
+
+/* ---------- Forms ---------- */
+label,.lab{display:block;font-weight:600;font-size:.92rem;margin:0 0 12px}
+label>input,label>select,label>textarea,label>.lab-in{margin-top:5px}
+input,select,textarea{
+  display:block;width:100%;font:400 1rem/1.4 var(--body);color:var(--ink);background:var(--sheet);
+  border:1.5px solid var(--rule);border-radius:var(--r);padding:10px 11px;
+}
+input:hover,select:hover,textarea:hover{border-color:var(--frame)}
+input:focus,select:focus,textarea:focus{border-color:var(--frame);outline:3px solid var(--hi);outline-offset:0;box-shadow:none}
+textarea{resize:vertical;min-height:5.2em}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.row.keep{grid-template-columns:1fr 1fr}.row:not(.keep){grid-template-columns:1fr}}
+fieldset{border:0;margin:0 0 14px;padding:0;min-width:0}
+legend{font-weight:600;font-size:.92rem;padding:0;margin-bottom:7px}
+legend span{font-weight:400;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 18px;font:700 1rem var(--head);letter-spacing:.01em;border:1.5px solid var(--frame);border-radius:var(--r);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--blue-soft)}
+.btn.primary{background:var(--hi);color:var(--hi-ink);border-color:var(--hi-ink)}
+.btn.primary:hover{background:var(--hi-hover)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.small{min-height:36px;padding:5px 12px;font-size:.92rem}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55;cursor:progress}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+
+/* field with a header row (label + dictation button) */
+.fld{margin:0 0 12px}
+.fld-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;min-height:34px}
+.fld-h label,.fld-h .lab{margin:0;flex:1}
+.fld-h label>.lab-in{margin-top:0}
+.mic{flex:none;width:36px;height:36px;display:grid;place-items:center;padding:0;background:var(--sheet);border:1.5px solid var(--rule);border-radius:var(--r);color:var(--ink);cursor:pointer}
+.mic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mic:hover{border-color:var(--frame)}
+.mic[aria-pressed="true"]{background:var(--danger);border-color:var(--danger);color:var(--panel)}
+
+/* entry type selector: 3 over 2 */
+.seg{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--frame);border:1.5px solid var(--frame);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+.seg button{background:var(--sheet);border:0;padding:9px 4px;color:var(--ink);cursor:pointer;text-align:center;line-height:1.2;grid-column:span 2}
+.seg button:nth-child(n+4){grid-column:span 3}
+.seg b{display:block;font:700 1.05rem var(--head)}
+.seg small{display:block;color:var(--muted);font-size:.78rem}
+.seg button:hover:not([aria-pressed="true"]){background:var(--blue-soft)}
+.seg button[aria-pressed="true"]{background:var(--sel-bg);color:var(--sel-fg)}
+.seg button[aria-pressed="true"] small{color:inherit;opacity:.8}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font:500 .88rem var(--body);padding:6px 11px;min-height:34px;border:1.5px solid var(--rule);border-radius:var(--r);background:var(--sheet);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--frame)}
+.chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--on-blue);font-weight:600}
+.tag{display:inline-block;font-size:.8rem;padding:1px 8px;border:1px solid var(--rule);border-radius:var(--r);color:var(--muted);background:var(--sheet)}
+
+/* STAR-E style badges */
+.lab-in{display:flex;align-items:center;gap:8px}
+.lab-in i{font:700 .95rem var(--head);font-style:normal;width:24px;height:24px;display:inline-grid;place-items:center;background:var(--blue);color:var(--on-blue);border-radius:var(--r);flex:none}
+
+/* attachments in the form */
+.att-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.att{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;border:1.5px solid var(--rule);border-radius:var(--r);padding:6px;background:var(--sheet)}
+.att .th{width:56px;height:56px;border:1px solid var(--rule);background:var(--panel);display:grid;place-items:center;font:700 .85rem var(--head);color:var(--muted);overflow:hidden}
+.att .th img{width:100%;height:100%;object-fit:cover;display:block}
+.att .nm{min-width:0;overflow-wrap:anywhere;font-weight:600;font-size:.92rem}
+.att .nm small{display:block;color:var(--muted);font-weight:400}
+.refrow{border:1.5px solid var(--rule);border-radius:var(--r);padding:10px;background:var(--sheet);margin-top:10px;display:grid;grid-template-columns:2fr 1fr;gap:0 10px}
+.refrow label{margin-bottom:8px}
+.refrow .wide{grid-column:1/-1}
+.refrow .btn{grid-column:1/-1;justify-self:start}
+@media (max-width:420px){.refrow{grid-template-columns:1fr}}
+
+/* banner */
+.banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--hi-soft);border:1.5px solid var(--frame);border-left:8px solid var(--hi);border-radius:var(--r);padding:10px 14px;margin-bottom:16px}
+.banner div{flex:1 1 260px}
+
+/* weekly review */
+.wk{list-style:none;margin:10px 0 0;padding:0}
+.wk li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--rule)}
+.wk li>span{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+
+/* ---------- Logbook ---------- */
+.filters{display:grid;grid-template-columns:2fr 1.4fr 1fr;gap:10px;margin-bottom:14px}
+.filters label{margin:0}
+@media (max-width:620px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
+.month-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;border-top:2.5px solid var(--frame);padding:10px 2px 8px;margin-top:22px}
+.month-h h2{margin:0;font:700 1.35rem var(--head)}
+.month-h .tot{font:400 .95rem var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.month-h .chk{display:flex;align-items:center;gap:8px;margin:0;font-weight:500;font-size:.9rem}
+.month-h .chk input{width:20px;height:20px;margin:0}
+.entry{display:grid;grid-template-columns:86px 1fr;background:var(--panel);border:1.5px solid var(--frame);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.stamp{border-right:1.5px solid var(--frame);padding:10px 6px;text-align:center;background:var(--sheet);line-height:1.15;font-variant-numeric:tabular-nums}
+.stamp .d{display:block;font:700 2rem/1 var(--head)}
+.stamp .w,.stamp .m{display:block;font-size:.78rem;color:var(--muted)}
+.stamp .h{display:block;margin-top:8px;padding-top:6px;border-top:1px solid var(--rule);font:700 1rem var(--head)}
+.entry .body{padding:10px 14px 12px;min-width:0}
+.entry .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.88rem;color:var(--muted);margin-bottom:4px}
+.typ{font:700 .85rem var(--head);padding:0 7px;border-radius:2px;border:1.5px solid var(--frame);color:var(--ink)}
+.typ.star{background:var(--hi);color:var(--hi-ink);border-color:var(--hi-ink)}
+.typ.reflect{background:var(--blue);color:var(--on-blue);border-color:var(--blue)}
+.typ.calc{background:var(--ink);color:var(--panel)}
+.typ.design{background:var(--blue-soft);color:var(--blue);border-color:var(--blue)}
+.entry h3{margin:2px 0 6px;font:700 1.15rem/1.25 var(--head)}
+.part h4{margin:8px 0 1px;font:700 .95rem var(--head);color:var(--blue)}
+.part p{margin:0 0 4px;max-width:68ch;overflow-wrap:anywhere}
+.entry .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.entry .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.entry .acts .btn{min-height:34px;padding:3px 12px;font-size:.9rem}
+@media (max-width:420px){.entry{grid-template-columns:64px 1fr}.stamp .d{font-size:1.6rem}}
+.empty{border:1.5px dashed var(--rule);border-radius:var(--r);padding:22px 16px;text-align:center;color:var(--muted)}
+.empty .btn{margin-top:10px}
+.gallery{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gallery .thumb{padding:0;border:1.5px solid var(--frame);border-radius:var(--r);background:var(--sheet);cursor:pointer;overflow:hidden;width:96px;height:96px;display:block;color:var(--muted);font-size:.8rem}
+.gallery .thumb img{display:block;width:96px;height:96px;object-fit:cover}
+.gallery .filechip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:6px 10px;border:1.5px solid var(--frame);border-radius:var(--r);background:var(--sheet);color:var(--ink);cursor:pointer;font-size:.9rem;text-align:left}
+.gallery .filechip b{font:700 .8rem var(--head);background:var(--ink);color:var(--panel);padding:1px 5px;border-radius:2px;flex:none}
+.gallery .filechip span{overflow-wrap:anywhere}
+.gallery .filechip small{color:var(--muted)}
+.refs{margin-top:10px}
+.refs h4{margin:0 0 2px;font:700 .95rem var(--head);color:var(--blue)}
+.refs ul{margin:0;padding-left:18px;font-size:.92rem}
+.refs li{overflow-wrap:anywhere}
+
+/* file viewer */
+dialog#viewer{border:1.5px solid var(--frame);border-radius:var(--r);padding:0;background:var(--panel);color:var(--ink);width:min(96vw,980px);max-height:94vh}
+dialog#viewer::backdrop{background:rgba(8,18,38,.75)}
+.v-h{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1.5px solid var(--frame);font-weight:600;overflow-wrap:anywhere}
+.v-h div{display:flex;gap:8px}
+.v-b{padding:10px;text-align:center;overflow:auto;max-height:calc(94vh - 70px)}
+#v-img{max-width:100%;max-height:78vh;display:inline-block}
+
+/* ---------- Progress ---------- */
+.dim{color:var(--ink)}
+.dim svg{display:block;width:100%;height:auto;overflow:visible;fill:none;stroke:currentColor}
+.dim text{fill:currentColor;stroke:none;font-family:var(--head);font-size:13px;font-weight:600}
+.dim-sub{margin:6px 0 0;color:var(--muted);font-size:.92rem}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border:1.5px solid var(--frame);border-radius:var(--r);background:var(--panel);overflow:hidden;margin-bottom:16px}
+.readouts div{padding:12px 12px 10px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:0 -1px -1px 0}
+.readouts b{display:block;font:700 1.9rem/1.05 var(--head);font-variant-numeric:tabular-nums}
+.readouts span{font-size:.85rem;color:var(--muted)}
+.cov{list-style:none;margin:0;padding:0}
+.cov li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 92px;gap:6px 14px;align-items:center;padding:9px 12px 9px 14px;border-bottom:1px solid var(--rule)}
+.cov li:last-child{border-bottom:0}
+.cov .bar{height:10px;background:var(--sheet);border:1px solid var(--rule);border-radius:2px;overflow:hidden}
+.cov .bar i{display:block;height:100%;background:var(--blue)}
+.cov .n{text-align:right;font-variant-numeric:tabular-nums;font-size:.9rem}
+.cov li.gap{background:var(--hi-soft);position:relative;padding-left:22px}
+.cov li.gap::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;background:repeating-linear-gradient(135deg,var(--hi) 0 5px,var(--stripe) 5px 10px)}
+.cov li.gap .bar{visibility:hidden}
+.cov small{display:block;color:var(--muted);font-size:.8rem}
+@media (max-width:560px){.cov li{grid-template-columns:1fr 80px}.cov .bar{grid-column:1/-1;order:3}}
+.bars{display:flex;gap:5px;height:150px;align-items:stretch}
+.bar-c{flex:1;display:flex;flex-direction:column;min-width:0;text-align:center}
+.bar-c .v{font-size:.72rem;height:16px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar-c .col{flex:1;display:flex;align-items:flex-end}
+.bar-c .col i{display:block;width:100%;background:var(--blue);border-radius:2px 2px 0 0;min-height:2px}
+.bar-c.now .col i{background:var(--ink)}
+.bar-c em{font:normal .75rem var(--body);color:var(--muted);height:18px;padding-top:3px;border-top:1.5px solid var(--frame)}
+
+/* ---------- Theme picker ---------- */
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.theme{display:block;text-align:left;padding:10px;border:1.5px solid var(--rule);border-radius:var(--r);background:var(--sheet);color:var(--ink);cursor:pointer}
+.theme:hover{border-color:var(--frame)}
+.theme[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.theme .sw{display:flex;margin-bottom:8px;padding-left:6px}
+.theme .sw i{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(128,128,128,.55);margin-left:-6px;display:block}
+.theme b{display:block;font:700 1rem var(--head)}
+.theme small{display:block;color:var(--muted);font-size:.8rem;line-height:1.3;margin-top:2px}
+
+/* ---------- Misc ---------- */
+.stack>*+*{margin-top:12px}
+.danger-zone{border-color:var(--danger)}
+.check{display:flex;align-items:center;gap:10px;font-weight:500;margin:0 0 12px}
+.check input{width:20px;height:20px;margin:0;flex:none}
+footer{max-width:980px;margin:0 auto;padding:0 16px 24px;color:var(--muted);font-size:.85rem}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:var(--r);border:1.5px solid var(--panel);font-weight:600;max-width:min(92vw,460px);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:60}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:var(--danger);color:var(--panel)}
+@media (min-width:720px){#toast{bottom:24px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- Print / export document ---------- */
+#printArea{display:none}
+@media print{
+  body{background:#fff!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect x="1" y="1" width="32" height="32" rx="3" fill="#0f2747" stroke="#17202e" stroke-width="1.5"/>
+        <rect x="8" y="5.5" width="18" height="16" rx="1.5" fill="#f1f4ef"/>
+        <path d="M11 10h12M11 13.5h12M11 17h7" stroke="#1b4a99" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M5 27.5h24M5 25v5M29 25v5" stroke="#f5c400" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M5 27.5l3-2v4zM29 27.5l-3-2v4z" fill="#f5c400"/>
+      </svg>
+      <div>EngLog<small>Engineer's logbook</small></div>
+    </div>
+    <div id="hdrStats" aria-live="polite"></div>
+  </div>
+</header>
+
+<nav class="tabs" id="nav" aria-label="Main">
+  <button type="button" data-view="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+  <button type="button" data-view="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M9 9h6M9 13h6"/></svg>Logbook</button>
+  <button type="button" data-view="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-6M3 20h18"/></svg>Progress</button>
+  <button type="button" data-view="export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export</button>
+  <button type="button" data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
+</nav>
+
+<main class="wrap" id="main">
+  <div id="banner"></div>
+
+  <!-- ADD -->
+  <section id="view-add" class="view" hidden>
+    <h1 id="addTitle">Add an entry</h1>
+    <p class="lede">Record what you did while it is fresh. Add a photo of your working instead of typing it out.</p>
+    <div id="welcome"></div>
+    <div id="weekly"></div>
+    <form id="entryForm" class="panel" novalidate>
+      <div class="panel-h"><span id="formTitle">New entry</span><span id="formDateLabel"></span></div>
+      <div class="panel-b">
+        <div class="seg" id="modeSeg" role="group" aria-label="Entry type">
+          <button type="button" data-mode="quick" aria-pressed="true"><b>Quick</b><small>Daily note</small></button>
+          <button type="button" data-mode="star" aria-pressed="false"><b>STAR-E</b><small>Key task</small></button>
+          <button type="button" data-mode="reflect" aria-pressed="false"><b>Reflection</b><small>Lesson learnt</small></button>
+          <button type="button" data-mode="calc" aria-pressed="false"><b>Calculation</b><small>Working out</small></button>
+          <button type="button" data-mode="design" aria-pressed="false"><b>Design</b><small>Drawing or CAD</small></button>
+        </div>
+        <div class="row keep">
+          <label>Date<input type="date" id="f-date" required></label>
+          <label>Hours worked<input type="number" id="f-hours" min="0" max="24" step="0.25" inputmode="decimal" required></label>
+        </div>
+        <label>Project or site
+          <input id="f-project" list="projectList" autocomplete="off" maxlength="120" placeholder="For example, boiler maintenance">
+          <datalist id="projectList"></datalist>
+        </label>
+        <div id="modeFields"></div>
+
+        <fieldset id="attachBox">
+          <legend>Evidence <span>(photos, sketches, calculations, PDFs, spreadsheets)</span></legend>
+          <div class="actions" style="margin-top:0" id="attBtns">
+            <button class="btn small" type="button" id="btnCam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Take photo</button>
+            <button class="btn small" type="button" id="btnFiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12.5l-7.5 7.5a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/></svg>Add files</button>
+          </div>
+          <input type="file" id="in-cam" accept="image/*" capture="environment" hidden>
+          <input type="file" id="in-files" multiple hidden>
+          <ul class="att-list" id="attList"></ul>
+          <p class="note" id="attNote">Photos are shrunk to save space and stay on this device. Only attach work you are allowed to keep copies of.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Files kept elsewhere <span>(CAD, Excel, drawings on a drive)</span></legend>
+          <div id="refList"></div>
+          <div class="actions"><button class="btn small" type="button" id="btnRef">Add a reference</button></div>
+          <p class="note">CAD files are too big to store here. Note the name, revision and where to find it, and attach a screenshot or PDF above.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Competencies this entry shows <span>(optional)</span></legend>
+          <div class="chips" id="f-tags"></div>
+        </fieldset>
+        <p class="note">Leave out client names, prices and anything confidential. Your supervisor can add detail later.</p>
+        <div class="actions">
+          <button class="btn primary" type="submit" id="saveBtn">Save entry</button>
+          <button class="btn" type="button" id="cancelEdit" hidden>Cancel</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- LOGBOOK -->
+  <section id="view-log" class="view" hidden>
+    <h1>Logbook</h1>
+    <p class="lede">Every entry, newest first, grouped by month.</p>
+    <div class="filters">
+      <label>Search<input type="search" id="q" placeholder="Search entries"></label>
+      <label>Competency<select id="ftag"></select></label>
+      <label>Type<select id="ftype"><option value="">All types</option><option value="quick">Quick</option><option value="star">STAR-E</option><option value="reflect">Reflection</option><option value="calc">Calculation</option><option value="design">Design</option></select></label>
+    </div>
+    <div id="logList"></div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section id="view-progress" class="view" hidden>
+    <h1>Progress</h1>
+    <p class="lede">Your three years at a glance, and the competencies still missing evidence.</p>
+    <div class="panel">
+      <div class="panel-h"><span>Your three years</span><span id="dimStatus"></span></div>
+      <div class="panel-b"><div class="dim" id="dimBox"></div><p class="dim-sub" id="dimNote"></p></div>
+    </div>
+    <div class="readouts" id="readouts"></div>
+    <div class="panel">
+      <div class="panel-h"><span>Competency coverage</span><span id="covNote"></span></div>
+      <ul class="cov" id="cov"></ul>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span>Hours per month</span><span>Last 12 months</span></div>
+      <div class="panel-b"><div class="bars" id="bars"></div></div>
+    </div>
+  </section>
+
+  <!-- EXPORT -->
+  <section id="view-export" class="view" hidden>
+    <h1>Export and backup</h1>
+    <p class="lede">Turn your entries into a document for your supervisor and for EBK, or keep a backup.</p>
+    <div class="panel">
+      <div class="panel-h"><span>Logbook document</span><span id="expCount"></span></div>
+      <div class="panel-b">
+        <div class="row keep">
+          <label>From<input type="date" id="x-from"></label>
+          <label>To<input type="date" id="x-to"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="x-img" checked>Include photos in the document</label>
+        <div class="actions">
+          <button class="btn primary" type="button" id="x-word">Download Word file</button>
+          <button class="btn" type="button" id="x-print">Print or save as PDF</button>
+          <button class="btn" type="button" id="x-csv">Download CSV</button>
+        </div>
+        <p class="note">Each month ends with a line for your supervisor to sign. Ask EBK and your supervisor whether they want a particular layout before you submit.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span>Backup and moving between devices</span><span id="bkStatus"></span></div>
+      <div class="panel-b stack">
+        <p class="note" style="margin-top:0">Your entries and files are saved only in this browser on this device. To use EngLog on your phone and laptop, download a backup here, then open it on the other device with Import. Entries merge, so nothing is overwritten by an older copy.</p>
+        <label class="check"><input type="checkbox" id="x-bkfiles" checked>Include photos and files (makes the backup bigger)</label>
+        <div class="actions">
+          <button class="btn primary" type="button" id="x-backup">Download backup</button>
+          <label class="btn" style="margin:0;cursor:pointer">Import backup<input type="file" id="x-import" accept="application/json,.json" hidden></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="view-settings" class="view" hidden>
+    <h1>Settings</h1>
+    <p class="lede">These details appear at the top of your exported logbook.</p>
+    <form id="setForm" class="panel" novalidate>
+      <div class="panel-h"><span>About you</span></div>
+      <div class="panel-b">
+        <label>Full name<input id="s-name" autocomplete="name" maxlength="100"></label>
+        <div class="row">
+          <label>EBK Graduate Engineer registration date<input type="date" id="s-reg"></label>
+          <label>EBK registration number (optional)<input id="s-regno" maxlength="40"></label>
+        </div>
+        <div class="row">
+          <label>Supervisor's name<input id="s-sup" maxlength="100"></label>
+          <label>Supervisor's EBK number (optional)<input id="s-supno" maxlength="40"></label>
+        </div>
+        <label>Employer<input id="s-emp" maxlength="120"></label>
+        <label>Competency list
+          <textarea id="s-comp" rows="8" style="min-height:10em"></textarea>
+        </label>
+        <p class="note" style="margin:-4px 0 12px">One competency per line. Replace these with the exact list your supervisor or EBK gives you.</p>
+        <div class="actions">
+          <button class="btn primary" type="submit">Save settings</button>
+          <button class="btn" type="button" id="s-reset">Restore default list</button>
+        </div>
+      </div>
+    </form>
+    <div class="panel">
+      <div class="panel-h"><span>Colour theme</span></div>
+      <div class="panel-b stack">
+        <div class="themes" id="themeBox" role="group" aria-label="Colour theme"></div>
+        <p class="note">The theme is remembered on this device only.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span>Storage on this device</span></div>
+      <div class="panel-b stack">
+        <p class="note" style="margin-top:0" id="storageInfo">Checking...</p>
+        <button class="btn small" type="button" id="persistBtn" hidden>Protect my data from automatic clean-up</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span>Install on your phone or laptop</span></div>
+      <div class="panel-b stack">
+        <p class="note" style="margin-top:0" id="installHelp"></p>
+        <button class="btn" type="button" id="installBtn" hidden>Install EngLog</button>
+      </div>
+    </div>
+    <div class="panel danger-zone">
+      <div class="panel-h"><span>Erase everything</span></div>
+      <div class="panel-b">
+        <p class="note" style="margin-top:0">Deletes all entries, photos, files and settings from this device. Download a backup first.</p>
+        <button class="btn danger" type="button" id="s-erase" style="margin-top:10px">Erase all data</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>EngLog 2.0 is a personal record-keeping tool. It is not an official EBK form. Check the current requirements with the Engineers Board of Kenya.</footer>
+
+<dialog id="viewer" aria-label="File viewer">
+  <div class="v-h"><span id="v-name"></span><div><button class="btn small" type="button" id="v-dl">Download</button><button class="btn small" type="button" id="v-close">Close</button></div></div>
+  <div class="v-b"><img id="v-img" alt=""></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ================= Constants ================= */
+const KEY = 'englog.v1';
+const DEFAULT_COMPETENCIES = [
+  'Technical knowledge and application',
+  'Design and problem solving',
+  'Project, resource and time management',
+  'Communication and teamwork',
+  'Health, safety and environment',
+  'Professional ethics and the law',
+  'Professional development (CPD)'
+];
+const TYPE_LABEL = { quick: 'Quick', star: 'STAR-E', reflect: 'Reflection', calc: 'Calculation', design: 'Design' };
+const SECTIONS = {
+  star: [['s', 'Situation'], ['t', 'Task'], ['a', 'Action'], ['r', 'Result'], ['e', 'Evaluation']],
+  reflect: [['w', 'What?'], ['sw', 'So what?'], ['nw', 'Now what?']],
+  calc: [['cp', 'Purpose'], ['ci', 'Inputs and assumptions'], ['cm', 'Method and standards'], ['cr', 'Result'], ['cc', 'How you checked it']],
+  design: [['dr', 'Requirement'], ['dk', 'Concept and sketch notes'], ['dd', 'Key decisions and why'], ['ds', 'Standards and codes used'], ['dn', 'Drawing number and revision']]
+};
+const TEXT_KEYS = ['text', 's', 't', 'a', 'r', 'e', 'w', 'sw', 'nw', 'cp', 'ci', 'cm', 'cr', 'cc', 'dr', 'dk', 'dd', 'ds', 'dn'];
+const HINTS = {
+  text: 'Tasks done, measurements taken, calculations, drawings, meetings, site visits...',
+  s: 'The context: the project, site, machine or problem.',
+  t: 'Your own responsibility or goal in that situation.',
+  a: 'What you did: methods, calculations, tools, standards and codes used.',
+  r: 'The outcome. Add numbers where you can: cost, time, efficiency, safety.',
+  e: 'What went well, what you would do differently, what you learnt.',
+  w: 'What happened? Describe the event or problem factually.',
+  sw: 'Why does it matter? What did you realise or learn?',
+  nw: 'What will you do differently next time?',
+  cp: 'What were you working out, and why? For example, the shaft diameter for a 5 kW motor.',
+  ci: 'Loads, dimensions, material properties, safety factors and the assumptions you made.',
+  cm: 'The formula, standard or software used. For example, von Mises stress, BS 5950, an Excel sheet.',
+  cr: 'The answer, with units. Compare it with the limit or requirement.',
+  cc: 'How you checked it: hand check, a second method, software, or review by a senior engineer.',
+  dr: 'What the design had to achieve: function, loads, space, cost, safety.',
+  dk: 'The options you considered and the one you chose. Attach a sketch or screenshot below.',
+  dd: 'The main choices (material, size, process) and the reason for each.',
+  ds: 'Standards, codes and company procedures you applied.',
+  dn: 'The drawing or model number and revision, for example PS-101 Rev B.'
+};
+const TEMPLATES = [
+  { n: 'Site visit', k: ['technical', 'safety'], t: 'Site visit: \nPurpose: \nWhat I saw or measured: \nProblems found and what was done: \nPeople I worked with: ' },
+  { n: 'Inspection', k: ['technical', 'safety'], t: 'Inspection of: \nStandard or checklist used: \nFindings: \nCorrective action or recommendation: ' },
+  { n: 'Test or commissioning', k: ['technical'], t: 'Test of: \nProcedure followed: \nReadings or results: \nPass or fail, and next step: ' },
+  { n: 'Meeting', k: ['communication', 'management'], t: 'Meeting with: \nTopic: \nDecisions made: \nMy actions: ' },
+  { n: 'Safety talk or audit', k: ['safety'], t: 'Activity: \nHazards identified: \nControls put in place: \nFollow-up: ' },
+  { n: 'Report or document', k: ['communication'], t: 'Document: \nMy part: \nWho reviewed it: \nWhat I learnt: ' },
+  { n: 'Training or reading', k: ['development'], t: 'Course, standard or book: \nKey points I learnt: \nHow I will use it at work: ' },
+  { n: 'Design work', k: ['design'], t: 'Design task: \nRequirement: \nWhat I produced (drawing, model, calculation): \nOpen questions: ' }
+];
+const MAX_FILE = 15 * 1024 * 1024, MAX_FILES = 12;
+const MIC_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+/* ================= Storage: entries in localStorage, files in IndexedDB ================= */
+let storageOK = (() => { try { localStorage.setItem('englog.test', '1'); localStorage.removeItem('englog.test'); return true; } catch (e) { return false; } })();
+let filesOK = true;
+let db = load();
+
+const FDB = (() => {
+  let dbp;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    if (!window.indexedDB) { rej(new Error('no indexedDB')); return; }
+    let r;
+    try { r = indexedDB.open('englog-files', 1); } catch (e) { rej(e); return; }
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('files')) r.result.createObjectStore('files', { keyPath: 'id' }); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error || new Error('indexedDB error'));
+    r.onblocked = () => rej(new Error('indexedDB blocked'));
+  }));
+  const run = (mode, fn) => open().then(d => new Promise((res, rej) => {
+    const t = d.transaction('files', mode); const req = fn(t.objectStore('files'));
+    t.oncomplete = () => res(req ? req.result : undefined);
+    t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('aborted'));
+  }));
+  return {
+    put: rec => run('readwrite', s => s.put(rec)),
+    get: id => run('readonly', s => s.get(id)),
+    del: id => run('readwrite', s => s.delete(id)),
+    clear: () => run('readwrite', s => s.clear())
+  };
+})();
+
+function normalize(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const s = Object.assign({ name: '', regNo: '', regDate: '', supervisor: '', supNo: '', employer: '', competencies: DEFAULT_COMPETENCIES.slice() }, d.settings || {});
+  if (!Array.isArray(s.competencies) || !s.competencies.length) s.competencies = DEFAULT_COMPETENCIES.slice();
+  return {
+    entries: (Array.isArray(d.entries) ? d.entries : []).map(cleanEntry).filter(Boolean),
+    settings: s,
+    signed: d.signed && typeof d.signed === 'object' ? d.signed : {},
+    lastBackup: d.lastBackup || null,
+    lastHours: d.lastHours || 8
+  };
+}
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) {}
+  return normalize({});
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+  catch (e) { storageOK = false; renderBanner(); window.scrollTo(0, 0); toast('This page cannot save your entries. Read the note at the top of the page.', true); return false; }
+}
+function cleanEntry(x) {
+  if (!x || typeof x !== 'object') return null;
+  if (typeof x.id !== 'string' || !x.id) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(x.date || '')) return null;
+  const type = TYPE_LABEL[x.type] ? x.type : 'quick';
+  const e = { id: x.id, date: x.date, hours: Math.min(24, Math.max(0, parseFloat(x.hours) || 0)), project: String(x.project || ''), type,
+    title: String(x.title || ''), tags: Array.isArray(x.tags) ? x.tags.map(String) : [], files: [], refs: [],
+    createdAt: +x.createdAt || Date.now(), updatedAt: +x.updatedAt || +x.createdAt || Date.now() };
+  TEXT_KEYS.forEach(k => { if (x[k]) e[k] = String(x[k]); });
+  if (Array.isArray(x.files)) e.files = x.files.filter(f => f && typeof f.id === 'string' && f.id).slice(0, 40)
+    .map(f => ({ id: f.id, name: String(f.name || 'file'), type: String(f.type || ''), size: +f.size || 0, w: +f.w || 0, h: +f.h || 0 }));
+  if (Array.isArray(x.refs)) e.refs = x.refs.filter(r => r && typeof r === 'object').slice(0, 20)
+    .map(r => ({ name: String(r.name || '').slice(0, 160), rev: String(r.rev || '').slice(0, 60), tool: String(r.tool || '').slice(0, 80), link: String(r.link || '').slice(0, 500) }))
+    .filter(r => r.name || r.link);
+  return e;
+}
+
+/* ================= Helpers ================= */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nl = s => esc(s).replace(/\n/g, '<br>');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayISO = () => iso(new Date());
+const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmtShort = s => parseISO(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtLong = s => parseISO(s).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const monthKey = s => s.slice(0, 7);
+const monthLabel = k => { const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); };
+const num = n => Math.round(n * 100) / 100;
+const sum = (arr, f) => arr.reduce((t, x) => t + (+f(x) || 0), 0);
+const isImg = f => /^image\/(jpeg|png|gif|webp)$/.test((f && f.type) || '');
+const extOf = n => { const m = /\.([A-Za-z0-9]{1,5})$/.exec(n || ''); return m ? m[1].toUpperCase() : 'FILE'; };
+const fmtSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n >= 1024 ? Math.round(n / 1024) + ' KB' : n + ' B';
+
+function entryParts(e) {
+  if (e.type === 'quick') return e.text ? [['', e.text]] : [];
+  return (SECTIONS[e.type] || []).filter(([k]) => e[k]).map(([k, l]) => [l, e[k]]);
+}
+function entryTitle(e) {
+  if (e.title) return e.title;
+  const t = (e.text || '').trim().replace(/\s+/g, ' ');
+  return t.length > 70 ? t.slice(0, 67) + '...' : (t || 'Untitled entry');
+}
+function searchText(e) {
+  return [e.project, e.title, ...TEXT_KEYS.map(k => e[k]), e.tags.join(' '), e.files.map(f => f.name).join(' '),
+    e.refs.map(r => [r.name, r.rev, r.tool, r.link].join(' ')).join(' ')].join(' ').toLowerCase();
+}
+function allTags() {
+  const s = new Set(db.settings.competencies);
+  db.entries.forEach(e => e.tags.forEach(t => s.add(t)));
+  return [...s];
+}
+function matchTags(keys) {
+  const out = [];
+  keys.forEach(k => { const m = db.settings.competencies.find(c => c.toLowerCase().includes(k)); if (m && !out.includes(m)) out.push(m); });
+  return out;
+}
+function weekdayStreak() {
+  const days = new Set(db.entries.map(e => e.date));
+  const isWk = d => d.getDay() !== 0 && d.getDay() !== 6;
+  const d = new Date(); d.setHours(12, 0, 0, 0);
+  while (!isWk(d)) d.setDate(d.getDate() - 1);
+  if (!days.has(iso(d))) { d.setDate(d.getDate() - 1); while (!isWk(d)) d.setDate(d.getDate() - 1); }
+  let n = 0;
+  for (let guard = 0; guard < 4000; guard++) {
+    if (isWk(d)) { if (days.has(iso(d))) n++; else break; }
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+let toastTimer;
+function toast(msg, err) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = ''; }, 4200);
+}
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+const blobToDataURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+function dataURLToBlob(u) {
+  const i = u.indexOf(','); const mime = u.slice(5, i).split(';')[0] || 'application/octet-stream';
+  const bin = atob(u.slice(i + 1)); const arr = new Uint8Array(bin.length);
+  for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+  return new Blob([arr], { type: mime });
+}
+function loadImage(blob) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(blob); const im = new Image();
+    im.onload = () => res({ im, u }); im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('decode')); }; im.src = u;
+  });
+}
+
+/* ================= Navigation ================= */
+const VIEWS = ['add', 'log', 'progress', 'export', 'settings'];
+let current = 'add';
+function show(v) {
+  if (!VIEWS.includes(v)) v = 'add';
+  current = v;
+  VIEWS.forEach(n => { $('#view-' + n).hidden = n !== v; });
+  $$('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
+  if (v !== 'add') stopMic();
+  if (v === 'add') { renderWelcome(); renderWeekly(); }
+  if (v === 'log') renderLog();
+  if (v === 'progress') renderProgress();
+  if (v === 'export') renderExport();
+  if (v === 'settings') renderSettings();
+  window.scrollTo(0, 0);
+}
+$('#nav').addEventListener('click', e => {
+  const b = e.target.closest('button[data-view]'); if (!b) return;
+  if (location.hash === '#' + b.dataset.view) show(b.dataset.view); else location.hash = b.dataset.view;
+});
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) location.hash = g.dataset.go;
+  const dv = e.target.closest('[data-dev]'); if (dv) developEntry(dv.dataset.dev);
+});
+
+/* ================= Header & banner ================= */
+function renderHeader() {
+  const st = weekdayStreak();
+  $('#hdrStats').innerHTML = db.entries.length
+    ? `<b>${num(sum(db.entries, e => e.hours))}</b> h logged<br>${st} weekday${st === 1 ? '' : 's'} in a row`
+    : '';
+}
+function renderBanner() {
+  const el = $('#banner');
+  if (!storageOK) {
+    el.innerHTML = `<div class="banner"><div><b>Your entries are not being saved.</b> This page is not allowed to store data, so everything is lost when you close it. Open EngLog from its web address in Chrome or Safari instead. Until then, use Export and download a backup before you leave.</div><button class="btn small" type="button" data-go="export">Go to Export</button></div>`;
+    return;
+  }
+  const stale = !db.lastBackup || Date.now() - db.lastBackup > 30 * 864e5;
+  el.innerHTML = db.entries.length >= 5 && stale
+    ? `<div class="banner"><div><b>Back up your logbook.</b> Your entries and files live only on this device. Download a backup file and keep a copy somewhere safe.</div><button class="btn small" type="button" data-go="export">Back up now</button></div>`
+    : '';
+}
+
+/* ================= Add / edit entry ================= */
+let mode = 'quick', draft = {}, selTags = new Set(), editingId = null;
+let draftFiles = [], draftRefs = [], removedFileIds = new Set(), saving = false;
+
+function renderWelcome() {
+  $('#welcome').innerHTML = db.entries.length ? '' : `
+    <div class="panel"><div class="panel-b stack">
+      <b style="font:700 1.1rem var(--head)">How to use EngLog</b>
+      <p class="note" style="margin-top:6px"><b>Quick</b> is for an ordinary day. <b>STAR-E</b> is for a task worth showing a panel: Situation, Task, Action, Result, Evaluation. <b>Reflection</b> is for a mistake or a hard lesson. <b>Calculation</b> and <b>Design</b> are for working out and drawing: write a few lines and attach a photo of your working, a PDF or a screenshot instead of copying it all out.</p>
+      <p class="note">Tag each entry with the competencies it proves. The Progress page then shows which ones still have no evidence.</p>
+    </div></div>`;
+}
+function renderWeekly() {
+  const el = $('#weekly');
+  if (editingId) { el.innerHTML = ''; return; }
+  const d = new Date(); d.setDate(d.getDate() - 6); const from = iso(d);
+  const wk = db.entries.filter(e => e.date >= from);
+  const quick = wk.filter(e => e.type === 'quick').sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt).slice(0, 5);
+  if (wk.length < 2 || !quick.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="panel"><div class="panel-h"><span>Weekly review</span><span>${num(sum(wk, e => e.hours))} h in ${wk.length} entries this week</span></div>
+    <div class="panel-b"><p class="note" style="margin-top:0">Pick the note that best shows your work and develop it into a STAR-E entry. It replaces the quick note, so your hours are not counted twice.</p>
+    <ul class="wk">${quick.map(e => `<li><span><b>${esc(fmtShort(e.date))}</b> ${esc(entryTitle(e))}</span><button class="btn small" type="button" data-dev="${esc(e.id)}">Develop as STAR-E</button></li>`).join('')}</ul></div></div>`;
+}
+function fieldHtml(k, label, rows, badge) {
+  const id = 'fld-' + k;
+  const mic = SR ? `<button type="button" class="mic" data-mic="${k}" aria-pressed="false" aria-label="Dictate: ${esc(label)}" title="Dictate">${MIC_SVG}</button>` : '';
+  return `<div class="fld"><div class="fld-h"><label for="${id}"><span class="lab-in">${badge ? `<i>${esc(label[0])}</i>` : ''}${esc(label)}</span></label>${mic}</div><textarea id="${id}" data-k="${k}" rows="${rows}" placeholder="${esc(HINTS[k])}">${esc(draft[k] || '')}</textarea></div>`;
+}
+function renderModeFields() {
+  let h;
+  if (mode === 'quick') {
+    h = `<div class="fld"><div class="fld-h"><span class="lab">Start from a template <span style="font-weight:400;color:var(--muted)">(optional)</span></span></div><div class="chips">${TEMPLATES.map((t, i) => `<button type="button" class="chip" data-tpl="${i}">${esc(t.n)}</button>`).join('')}</div></div>`
+      + fieldHtml('text', 'What did you do?', 6, false);
+  } else {
+    const ph = { star: 'For example, selected the bearing for a pump replacement', reflect: 'For example, misread a tolerance on the drawing', calc: 'For example, shaft sizing for the conveyor drive', design: 'For example, mounting bracket for the pump motor' }[mode];
+    h = `<label>Short title<input data-k="title" maxlength="120" value="${esc(draft.title || '')}" placeholder="${esc(ph)}"></label>`
+      + SECTIONS[mode].map(([k, l]) => fieldHtml(k, l, k === 'dn' ? 2 : 3, true)).join('');
+  }
+  $('#modeFields').innerHTML = h;
+}
+function renderTagChips() {
+  $('#f-tags').innerHTML = allTags().map(c => `<button type="button" class="chip" data-tag="${esc(c)}" aria-pressed="${selTags.has(c)}">${esc(c)}</button>`).join('');
+}
+function renderProjects() {
+  const seen = new Set(), out = [];
+  [...db.entries].sort((a, b) => b.date.localeCompare(a.date)).forEach(e => { if (e.project && !seen.has(e.project)) { seen.add(e.project); out.push(e.project); } });
+  $('#projectList').innerHTML = out.slice(0, 30).map(p => `<option value="${esc(p)}"></option>`).join('');
+}
+function setMode(m) {
+  stopMic();
+  mode = m;
+  $$('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  renderModeFields();
+  if (!editingId && !selTags.size && (m === 'calc' || m === 'design')) {
+    matchTags([m === 'calc' ? 'technical' : 'design']).forEach(t => selTags.add(t));
+    renderTagChips();
+  }
+}
+$('#modeSeg').addEventListener('click', e => { const b = e.target.closest('button[data-mode]'); if (b) setMode(b.dataset.mode); });
+$('#modeFields').addEventListener('input', e => { const k = e.target.dataset.k; if (k) draft[k] = e.target.value; });
+$('#modeFields').addEventListener('click', e => {
+  const t = e.target.closest('[data-tpl]');
+  if (t) {
+    const tpl = TEMPLATES[+t.dataset.tpl]; const ta = $('#fld-text'); if (!tpl || !ta) return;
+    ta.value = ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n\n' + tpl.t : tpl.t;
+    draft.text = ta.value;
+    matchTags(tpl.k).forEach(x => selTags.add(x)); renderTagChips();
+    ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+    return;
+  }
+  const m = e.target.closest('[data-mic]'); if (m) toggleMic(m.dataset.mic, m);
+});
+$('#f-tags').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const t = b.dataset.tag;
+  if (selTags.has(t)) selTags.delete(t); else selTags.add(t);
+  b.setAttribute('aria-pressed', selTags.has(t));
+});
+$('#f-date').addEventListener('input', () => {
+  const v = $('#f-date').value; $('#formDateLabel').textContent = v ? fmtLong(v) : '';
+});
+
+/* ---- voice dictation ---- */
+let rec = null, recKey = null;
+function stopMic() { if (rec) { try { rec.stop(); } catch (e) {} } }
+function toggleMic(k, btn) {
+  if (!SR) return;
+  if (rec && recKey === k) { stopMic(); return; }
+  stopMic();
+  const r = new SR(); r.lang = 'en-KE'; r.continuous = true; r.interimResults = false;
+  r.onresult = ev => {
+    let add = '';
+    for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) add += ev.results[i][0].transcript + ' ';
+    if (!add.trim()) return;
+    const ta = $('#fld-' + k); if (!ta) return;
+    const cur = ta.value; ta.value = (cur && !/\s$/.test(cur) ? cur + ' ' : cur) + add.trim() + ' ';
+    draft[k] = ta.value;
+  };
+  r.onerror = ev => {
+    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('The microphone is blocked. Allow it in your browser settings.', true);
+    else if (ev.error === 'network') toast('Dictation needs an internet connection.', true);
+    else if (ev.error === 'language-not-supported') toast('This browser cannot dictate in this language.', true);
+  };
+  r.onend = () => { if (rec === r) { rec = null; recKey = null; } $$('.mic').forEach(b => b.setAttribute('aria-pressed', 'false')); };
+  try { r.start(); rec = r; recKey = k; btn.setAttribute('aria-pressed', 'true'); toast('Listening. Tap the microphone again to stop.'); } catch (e) { toast('Could not start dictation.', true); }
+}
+
+/* ---- attachments ---- */
+async function prepareFile(f) {
+  let type = f.type || '', blob = f, name = f.name || 'file', w = 0, h = 0;
+  if (/^image\//.test(type) && type !== 'image/svg+xml' && type !== 'image/gif') {
+    try {
+      const { im, u } = await loadImage(f);
+      w = im.naturalWidth; h = im.naturalHeight;
+      const big = Math.max(w, h) > 2000, heavy = f.size > 400 * 1024, conv = /webp|heic|heif/.test(type);
+      if (big || heavy || conv) {
+        const sc = Math.min(1, 2000 / Math.max(w, h)), cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+        const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); g.drawImage(im, 0, 0, cw, ch);
+        const out = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+        if (out && (sc < 1 || conv || out.size < f.size)) { blob = out; type = 'image/jpeg'; name = name.replace(/\.[^.]+$/, '') + '.jpg'; w = cw; h = ch; }
+      }
+      URL.revokeObjectURL(u);
+    } catch (e) { w = 0; h = 0; }
+  }
+  if (!type) type = 'application/octet-stream';
+  if (blob.size > MAX_FILE) throw new Error('too big');
+  const rec = { id: uid(), name, type, size: blob.size, w, h, blob, isNew: true };
+  if (isImg(rec)) rec.url = URL.createObjectURL(blob);
+  return rec;
+}
+async function ingest(list) {
+  const files = [...list];
+  for (const f of files) {
+    if (draftFiles.length >= MAX_FILES) { toast(`You can attach up to ${MAX_FILES} files to one entry.`, true); break; }
+    try { draftFiles.push(await prepareFile(f)); }
+    catch (e) { toast(`${f.name} is bigger than ${fmtSize(MAX_FILE)}. Attach a PDF or a smaller copy instead.`, true); }
+  }
+  renderAttach();
+}
+function renderAttach() {
+  const ul = $('#attList');
+  ul.innerHTML = draftFiles.map(f => `<li class="att"><span class="th">${isImg(f) ? `<img alt="" data-ath="${esc(f.id)}">` : esc(extOf(f.name))}</span><span class="nm">${esc(f.name)}<small>${fmtSize(f.size)}</small></span><button class="btn small" type="button" data-rmf="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">Remove</button></li>`).join('');
+  draftFiles.forEach(f => {
+    if (!isImg(f)) return;
+    const put = () => { const img = ul.querySelector(`[data-ath="${f.id}"]`); if (img && f.url) img.src = f.url; };
+    if (f.url) put();
+    else if (!f.isNew) FDB.get(f.id).then(r => { if (r && r.blob) { f.url = URL.createObjectURL(r.blob); put(); } }).catch(() => {});
+  });
+  $('#attBtns').hidden = !filesOK;
+  $('#attNote').textContent = filesOK
+    ? 'Photos are shrunk to save space and stay on this device. Only attach work you are allowed to keep copies of.'
+    : 'This window cannot store photos or files. Open EngLog in Chrome or Safari from its web address to attach evidence.';
+}
+$('#btnCam').addEventListener('click', () => $('#in-cam').click());
+$('#btnFiles').addEventListener('click', () => $('#in-files').click());
+['#in-cam', '#in-files'].forEach(s => $(s).addEventListener('change', ev => { const l = ev.target.files; if (l && l.length) ingest(l); ev.target.value = ''; }));
+$('#attList').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-rmf]'); if (!b) return;
+  const i = draftFiles.findIndex(f => f.id === b.dataset.rmf); if (i < 0) return;
+  const f = draftFiles[i]; if (!f.isNew) removedFileIds.add(f.id);
+  if (f.url) URL.revokeObjectURL(f.url);
+  draftFiles.splice(i, 1); renderAttach();
+});
+
+/* ---- references to files kept elsewhere ---- */
+function renderRefs() {
+  $('#refList').innerHTML = draftRefs.map((r, i) => `<div class="refrow" data-i="${i}">
+    <label>File name<input data-rf="name" value="${esc(r.name)}" maxlength="160" placeholder="Bracket_v3.sldprt"></label>
+    <label>Revision<input data-rf="rev" value="${esc(r.rev)}" maxlength="60" placeholder="Rev B"></label>
+    <label>Software<input data-rf="tool" value="${esc(r.tool)}" maxlength="80" placeholder="SolidWorks"></label>
+    <label>Link or location<input data-rf="link" value="${esc(r.link)}" maxlength="500" placeholder="A OneDrive or Drive link, or a folder path"></label>
+    <button class="btn small" type="button" data-rmr="${i}">Remove this reference</button></div>`).join('');
+}
+$('#btnRef').addEventListener('click', () => {
+  if (draftRefs.length >= 20) return;
+  draftRefs.push({ name: '', rev: '', tool: '', link: '' }); renderRefs();
+  const inputs = $$('#refList input[data-rf="name"]'); if (inputs.length) inputs[inputs.length - 1].focus();
+});
+$('#refList').addEventListener('input', ev => {
+  const f = ev.target.dataset.rf, row = ev.target.closest('.refrow'); if (!f || !row) return;
+  draftRefs[+row.dataset.i][f] = ev.target.value;
+});
+$('#refList').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-rmr]'); if (!b) return;
+  draftRefs.splice(+b.dataset.rmr, 1); renderRefs();
+});
+
+function clearDraftFiles() { draftFiles.forEach(f => { if (f.url) URL.revokeObjectURL(f.url); }); draftFiles = []; removedFileIds = new Set(); }
+function resetForm(keepDate) {
+  stopMic(); clearDraftFiles();
+  editingId = null; draft = {}; selTags = new Set(); draftRefs = [];
+  if (!keepDate) $('#f-date').value = todayISO();
+  $('#f-hours').value = db.lastHours;
+  $('#f-project').value = '';
+  $('#formTitle').textContent = 'New entry';
+  $('#addTitle').textContent = 'Add an entry';
+  $('#saveBtn').textContent = 'Save entry';
+  $('#cancelEdit').hidden = true;
+  $('#formDateLabel').textContent = fmtLong($('#f-date').value);
+  renderModeFields(); renderTagChips(); renderAttach(); renderRefs();
+}
+$('#entryForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (saving) return;
+  const date = $('#f-date').value;
+  const hours = parseFloat($('#f-hours').value);
+  if (!date) { toast('Choose the date of this entry.', true); $('#f-date').focus(); return; }
+  if (isNaN(hours) || hours < 0 || hours > 24) { toast('Enter the hours worked, from 0 to 24.', true); $('#f-hours').focus(); return; }
+  const fields = mode === 'quick' ? ['text'] : SECTIONS[mode].map(x => x[0]);
+  if (!fields.some(k => (draft[k] || '').trim())) { toast(mode === 'quick' ? 'Write what you did before saving.' : 'Fill in at least one section before saving.', true); return; }
+  if (mode !== 'quick' && !(draft.title || '').trim()) { toast('Add a short title so you can find this entry later.', true); return; }
+  saving = true; $('#saveBtn').disabled = true;
+  let wasEdit = false;
+  try {
+    const old = editingId ? db.entries.find(x => x.id === editingId) : null;
+    wasEdit = !!old;
+    for (const f of draftFiles.filter(x => x.isNew)) await FDB.put({ id: f.id, name: f.name, type: f.type, size: f.size, blob: f.blob });
+    const e = { id: editingId || uid(), date, hours, project: $('#f-project').value.trim(), type: mode,
+      title: mode === 'quick' ? '' : draft.title.trim(), tags: [...selTags], createdAt: old ? old.createdAt : Date.now(), updatedAt: Date.now(),
+      files: draftFiles.map(({ id, name, type, size, w, h }) => ({ id, name, type, size, w, h })),
+      refs: draftRefs.map(r => ({ name: r.name.trim(), rev: r.rev.trim(), tool: r.tool.trim(), link: r.link.trim() })).filter(r => r.name || r.link) };
+    fields.forEach(k => { if ((draft[k] || '').trim()) e[k] = draft[k].trim(); });
+    if (old) db.entries[db.entries.indexOf(old)] = e; else db.entries.push(e);
+    db.lastHours = hours;
+    if (save()) toast(wasEdit ? 'Changes saved.' : 'Entry saved.');
+    for (const id of removedFileIds) await FDB.del(id).catch(() => {});
+  } catch (err) {
+    toast('Could not store the photos or files, so the entry was not saved. Try fewer or smaller files.', true);
+    saving = false; $('#saveBtn').disabled = false; return;
+  }
+  saving = false; $('#saveBtn').disabled = false;
+  if (!wasEdit && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  renderHeader(); renderBanner(); renderProjects(); renderWelcome();
+  if (wasEdit) { resetForm(false); renderWeekly(); location.hash = 'log'; }
+  else { resetForm(true); renderWeekly(); }
+});
+$('#cancelEdit').addEventListener('click', () => { resetForm(false); renderWeekly(); location.hash = 'log'; });
+
+function startEdit(id) {
+  const e = db.entries.find(x => x.id === id); if (!e) return;
+  stopMic(); clearDraftFiles();
+  editingId = id; mode = e.type; draft = Object.assign({}, e); selTags = new Set(e.tags);
+  draftFiles = e.files.map(f => Object.assign({}, f, { isNew: false }));
+  draftRefs = e.refs.map(r => Object.assign({}, r));
+  $('#f-date').value = e.date; $('#f-hours').value = e.hours; $('#f-project').value = e.project;
+  $('#formTitle').textContent = 'Edit entry'; $('#addTitle').textContent = 'Edit entry';
+  $('#saveBtn').textContent = 'Save changes'; $('#cancelEdit').hidden = false;
+  $('#formDateLabel').textContent = fmtLong(e.date);
+  $$('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+  renderModeFields(); renderTagChips(); renderAttach(); renderRefs();
+  if (location.hash === '#add') show('add'); else location.hash = 'add';
+}
+function developEntry(id) {
+  const e = db.entries.find(x => x.id === id); if (!e) return;
+  startEdit(id);
+  const t = (e.text || '').trim().replace(/\s+/g, ' ');
+  draft.title = e.title || t.split(/[.\n]/)[0].slice(0, 80);
+  draft.a = e.text || '';
+  mode = 'star';
+  $$('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === 'star'));
+  renderModeFields();
+  toast('Your note is now in Action. Fill in the other boxes, then save.');
+}
+
+/* ================= Logbook ================= */
+function partsHtml(e) {
+  return entryParts(e).map(([l, t]) => `<div class="part">${l ? `<h4>${esc(l)}</h4>` : ''}<p>${nl(t)}</p></div>`).join('');
+}
+function refHtml(r) {
+  const link = /^https?:\/\//i.test(r.link) ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">Open link</a>` : (r.link ? `<span>${esc(r.link)}</span>` : '');
+  const main = [r.name ? `<b>${esc(r.name)}</b>` : '', r.rev ? esc(r.rev) : '', r.tool ? `in ${esc(r.tool)}` : ''].filter(Boolean).join(' ');
+  return `<li>${main}${main && link ? ': ' : ''}${link}</li>`;
+}
+function evidenceHtml(e) {
+  let h = '';
+  if (e.files.length) h += `<div class="gallery">` + e.files.map(f => isImg(f)
+    ? `<button type="button" class="thumb" data-fid="${esc(f.id)}" title="${esc(f.name)}"><img alt="${esc(f.name)}" data-lazy="${esc(f.id)}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></button>`
+    : `<button type="button" class="filechip" data-fid="${esc(f.id)}"><b>${esc(extOf(f.name))}</b><span>${esc(f.name)} <small>${fmtSize(f.size)}</small></span></button>`).join('') + `</div>`;
+  if (e.refs.length) h += `<div class="refs"><h4>Files kept elsewhere</h4><ul>${e.refs.map(refHtml).join('')}</ul></div>`;
+  return h;
+}
+let liveURLs = [];
+function hydrateThumbs(root) {
+  liveURLs.forEach(u => URL.revokeObjectURL(u)); liveURLs = [];
+  $$('img[data-lazy]', root).forEach(img => {
+    FDB.get(img.dataset.lazy).then(r => {
+      const btn = img.closest('button');
+      if (r && r.blob) { const u = URL.createObjectURL(r.blob); liveURLs.push(u); img.src = u; }
+      else if (btn) { btn.textContent = 'Missing file'; btn.title = 'This file is not on this device. Import a backup that includes files.'; }
+    }).catch(() => {});
+  });
+}
+function renderLog() {
+  const ftag = $('#ftag'), cur = ftag.value;
+  ftag.innerHTML = '<option value="">All competencies</option>' + allTags().map(t => `<option>${esc(t)}</option>`).join('');
+  ftag.value = cur;
+  const q = $('#q').value.trim().toLowerCase(), tg = ftag.value, ty = $('#ftype').value;
+  const list = db.entries.filter(e => (!tg || e.tags.includes(tg)) && (!ty || e.type === ty) && (!q || searchText(e).includes(q)))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+  const box = $('#logList');
+  if (!list.length) {
+    box.innerHTML = db.entries.length
+      ? '<div class="empty">No entries match your search. Clear the filters to see everything.</div>'
+      : '<div class="empty">Your logbook is empty.<br><button class="btn primary" type="button" data-go="add">Add your first entry</button></div>';
+    return;
+  }
+  const groups = new Map();
+  list.forEach(e => { const k = monthKey(e.date); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); });
+  box.innerHTML = [...groups].map(([k, arr]) => `
+    <div class="month-h">
+      <h2>${esc(monthLabel(k))}</h2>
+      <span class="tot">${num(sum(arr, e => e.hours))} h in ${arr.length} entr${arr.length === 1 ? 'y' : 'ies'}</span>
+      <label class="chk"><input type="checkbox" data-sign="${k}" ${db.signed[k] ? 'checked' : ''}>Reviewed with supervisor${db.signed[k] ? ' on ' + esc(fmtShort(db.signed[k])) : ''}</label>
+    </div>
+    ${arr.map(e => {
+      const d = parseISO(e.date);
+      return `<article class="entry" data-id="${esc(e.id)}">
+        <div class="stamp"><span class="d">${d.getDate()}</span><span class="w">${d.toLocaleDateString('en-GB', { weekday: 'short' })}</span><span class="m">${d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</span><span class="h">${num(e.hours)} h</span></div>
+        <div class="body">
+          <div class="meta"><span class="typ ${e.type}">${TYPE_LABEL[e.type]}</span>${e.project ? `<span>${esc(e.project)}</span>` : ''}</div>
+          ${e.type === 'quick' ? '' : `<h3>${esc(entryTitle(e))}</h3>`}
+          ${partsHtml(e)}
+          ${evidenceHtml(e)}
+          ${e.tags.length ? `<div class="tags">${e.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+          <div class="acts"><button class="btn" type="button" data-act="edit">Edit</button>${e.type === 'quick' ? '<button class="btn" type="button" data-act="dev">Develop as STAR-E</button>' : ''}<button class="btn danger" type="button" data-act="del">Delete</button></div>
+        </div></article>`;
+    }).join('')}`).join('');
+  hydrateThumbs(box);
+}
+let viewerURL = null, viewerRec = null;
+async function openFile(id) {
+  let r = null; try { r = await FDB.get(id); } catch (e) {}
+  if (!r || !r.blob) { toast('That file is not on this device. Import a backup that includes files.', true); return; }
+  if (isImg(r)) {
+    if (viewerURL) URL.revokeObjectURL(viewerURL);
+    viewerURL = URL.createObjectURL(r.blob); viewerRec = r;
+    $('#v-img').src = viewerURL; $('#v-img').alt = r.name; $('#v-name').textContent = r.name;
+    const dlg = $('#viewer'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  } else download(r.blob, r.name);
+}
+$('#v-close').addEventListener('click', () => $('#viewer').close());
+$('#v-dl').addEventListener('click', () => { if (viewerRec) download(viewerRec.blob, viewerRec.name); });
+$('#viewer').addEventListener('click', e => { if (e.target === $('#viewer')) $('#viewer').close(); });
+$('#viewer').addEventListener('close', () => { if (viewerURL) { URL.revokeObjectURL(viewerURL); viewerURL = null; } $('#v-img').removeAttribute('src'); });
+
+$('#logList').addEventListener('click', ev => {
+  const ft = ev.target.closest('[data-fid]'); if (ft) { openFile(ft.dataset.fid); return; }
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const id = b.closest('.entry').dataset.id;
+  if (b.dataset.act === 'edit') startEdit(id);
+  else if (b.dataset.act === 'dev') developEntry(id);
+  else if (confirm('Delete this entry and its attached files? This cannot be undone.')) {
+    const ent = db.entries.find(e => e.id === id);
+    db.entries = db.entries.filter(e => e.id !== id); save();
+    if (ent) ent.files.forEach(f => FDB.del(f.id).catch(() => {}));
+    renderLog(); renderHeader(); renderBanner(); renderProjects(); toast('Entry deleted.');
+  }
+});
+$('#logList').addEventListener('change', ev => {
+  const c = ev.target.closest('[data-sign]'); if (!c) return;
+  if (c.checked) db.signed[c.dataset.sign] = todayISO(); else delete db.signed[c.dataset.sign];
+  save(); renderLog();
+});
+['#q', '#ftag', '#ftype'].forEach(s => $(s).addEventListener('input', renderLog));
+
+/* ================= Progress ================= */
+function coverage(entries) {
+  const names = [...db.settings.competencies];
+  entries.forEach(e => e.tags.forEach(t => { if (!names.includes(t)) names.push(t); }));
+  return names.map(n => {
+    const m = entries.filter(e => e.tags.includes(n));
+    return { name: n, count: m.length, hours: sum(m, e => e.hours), last: m.reduce((x, e) => e.date > x ? e.date : x, '') };
+  });
+}
+function threeYears() {
+  const r = db.settings.regDate; if (!r) return null;
+  const start = parseISO(r), end = new Date(start.getFullYear() + 3, start.getMonth(), start.getDate());
+  const now = new Date(); now.setHours(12, 0, 0, 0);
+  return { start, end, total: Math.round((end - start) / 864e5), p: Math.min(1, Math.max(0, (now - start) / (end - start))), elapsed: Math.floor((now - start) / 864e5) + 1 };
+}
+function dimension() {
+  const box = $('#dimBox'); const W = Math.max(240, Math.floor(box.clientWidth || 320));
+  const t = threeYears(), x0 = 2, x1 = W - 2, y = 40, a = x0 + 13, b = x1 - 13;
+  const xt = t ? a + (b - a) * t.p : a;
+  let s = `<svg viewBox="0 0 ${W} 80" width="${W}" height="80" role="img" aria-label="${t ? 'Three year timeline, ' + Math.round(t.p * 100) + ' percent elapsed' : 'Three year timeline, start date not set'}">`;
+  s += `<line x1="${x0}" y1="${y - 24}" x2="${x0}" y2="${y + 12}" stroke-width="1.5"/><line x1="${x1}" y1="${y - 24}" x2="${x1}" y2="${y + 12}" stroke-width="1.5"/>`;
+  s += `<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke-width="1.5"${t ? '' : ' stroke-dasharray="6 5"'}/>`;
+  s += `<polygon points="${x0},${y} ${a},${y - 5} ${a},${y + 5}" fill="currentColor" stroke="none"/><polygon points="${x1},${y} ${b},${y - 5} ${b},${y + 5}" fill="currentColor" stroke="none"/>`;
+  if (t && xt > a) s += `<line x1="${a}" y1="${y}" x2="${xt}" y2="${y}" stroke-width="8" style="stroke:var(--blue)"/>`;
+  [1, 2].forEach(k => { const x = a + (b - a) * k / 3; s += `<line x1="${x}" y1="${y - 7}" x2="${x}" y2="${y + 7}" stroke-width="1.5"/>`; });
+  if (t) {
+    const anchor = xt < 34 ? 'start' : xt > W - 34 ? 'end' : 'middle';
+    s += `<polygon points="${xt},${y - 6} ${xt - 7},${y - 19} ${xt + 7},${y - 19}" style="fill:var(--hi);stroke:var(--frame)" stroke-width="1.3" stroke-linejoin="round"/><text x="${xt}" y="${y - 24}" text-anchor="${anchor}">Today</text>`;
+  }
+  s += `<text x="${x0}" y="${y + 34}" text-anchor="start">${t ? esc(fmtShort(iso(t.start))) : 'Start'}</text><text x="${(x0 + x1) / 2}" y="${y + 34}" text-anchor="middle">3 years</text><text x="${x1}" y="${y + 34}" text-anchor="end">${t ? esc(fmtShort(iso(t.end))) : '+3 years'}</text></svg>`;
+  box.innerHTML = s;
+}
+function renderProgress() {
+  const E = db.entries, t = threeYears();
+  const status = $('#dimStatus'), note = $('#dimNote');
+  if (!t) {
+    status.textContent = 'Start date not set';
+    note.innerHTML = 'Add your EBK Graduate Engineer registration date in <a href="#settings">Settings</a> to start the clock. Ask EBK how they count the three years.';
+  } else {
+    const now = new Date(); now.setHours(12, 0, 0, 0);
+    if (now < t.start) { const n = Math.ceil((t.start - now) / 864e5); status.textContent = `Starts in ${n} day${n === 1 ? '' : 's'}`; note.textContent = 'Your three years have not started yet.'; }
+    else if (now >= t.end) { status.textContent = 'Three years complete'; note.textContent = 'The three years are up. Check the current EBK steps for applying to the professional interview.'; }
+    else { const left = t.total - t.elapsed; status.textContent = `Day ${t.elapsed} of ${t.total}`; note.textContent = `About ${left.toLocaleString('en-GB')} days to go. Confirm with EBK how your three years are counted.`; }
+  }
+  dimension();
+  const cells = [
+    [num(sum(E, e => e.hours)), 'Hours logged'], [E.length, 'Entries'], [new Set(E.map(e => e.date)).size, 'Days logged'],
+    [E.filter(e => e.type === 'star').length, 'STAR-E entries'], [E.filter(e => e.type === 'reflect').length, 'Reflections'],
+    [E.filter(e => e.type === 'calc' || e.type === 'design').length, 'Calculations and designs'],
+    [sum(E, e => e.files.length), 'Evidence files'], [weekdayStreak(), 'Weekdays in a row']
+  ];
+  $('#readouts').innerHTML = cells.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
+  const cov = coverage(E), max = Math.max(1, ...cov.map(c => c.count)), gaps = cov.filter(c => !c.count).length;
+  $('#covNote').textContent = E.length ? (gaps ? `${gaps} with no evidence yet` : 'All covered') : '';
+  const untagged = E.filter(e => !e.tags.length).length;
+  $('#cov').innerHTML = cov.map(c => c.count
+    ? `<li><div>${esc(c.name)}<small>Last logged ${esc(fmtShort(c.last))}</small></div><div class="bar"><i style="width:${Math.max(6, c.count / max * 100)}%"></i></div><div class="n"><b>${c.count}</b> entr${c.count === 1 ? 'y' : 'ies'}<small>${num(c.hours)} h</small></div></li>`
+    : `<li class="gap"><div>${esc(c.name)}<small>No evidence yet. Tag an entry with this competency.</small></div><div class="bar"></div><div class="n">0 entries</div></li>`).join('')
+    + (untagged ? `<li><div>Entries with no competency tag<small>Edit them in the Logbook to add tags.</small></div><div class="bar" style="visibility:hidden"></div><div class="n"><b>${untagged}</b></div></li>` : '');
+  const months = [], now = new Date();
+  for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push(`${d.getFullYear()}-${pad(d.getMonth() + 1)}`); }
+  const sums = months.map(k => sum(E.filter(e => monthKey(e.date) === k), e => e.hours)), mx = Math.max(1, ...sums);
+  $('#bars').innerHTML = months.map((k, i) => `<div class="bar-c${i === 11 ? ' now' : ''}" title="${esc(monthLabel(k))}: ${num(sums[i])} h"><span class="v">${sums[i] ? Math.round(sums[i]) : ''}</span><div class="col"><i style="height:${sums[i] / mx * 100}%"></i></div><em>${esc(monthLabel(k).slice(0, 3))}</em></div>`).join('');
+}
+window.addEventListener('resize', () => { if (current === 'progress') dimension(); });
+
+/* ================= Export ================= */
+const DOC_CSS = `
+.doc{font:11pt/1.4 Calibri,Arial,sans-serif;color:#000}
+.doc h1{font-size:20pt;margin:0 0 8pt}
+.doc h2{font-size:14pt;margin:16pt 0 6pt;border-bottom:1.5pt solid #1b4a99;padding-bottom:2pt;color:#1b4a99;page-break-after:avoid}
+.doc table{border-collapse:collapse;width:100%;margin-bottom:6pt}
+.doc th,.doc td{border:1px solid #888;padding:4pt 6pt;vertical-align:top;text-align:left;font-size:10pt}
+.doc th{background:#e6ecf5}
+.doc tr{page-break-inside:avoid}
+.doc table.meta td{border:none;border-bottom:1px solid #ddd}
+.doc table.meta td:first-child{width:30%;font-weight:bold}
+.doc .proj{font-style:italic;color:#444}
+.doc .lbl{font-weight:bold}
+.doc .tot td{font-weight:bold;background:#f2f2f2}
+.doc .sign{margin:10pt 0 18pt;font-size:10pt}
+.doc .small{font-size:9pt;color:#555}
+.doc img{display:block;max-width:8cm;max-height:8cm;margin:4pt 0}`;
+
+function range() {
+  const from = $('#x-from').value || '0000-01-01', to = $('#x-to').value || '9999-12-31';
+  return db.entries.filter(e => e.date >= from && e.date <= to).sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+}
+function renderExport() {
+  if (!$('#x-from').value) {
+    const first = db.settings.regDate || (db.entries.length ? db.entries.map(e => e.date).sort()[0] : todayISO());
+    $('#x-from').value = first;
+  }
+  if (!$('#x-to').value) $('#x-to').value = todayISO();
+  const n = range().length; $('#expCount').textContent = `${n} entr${n === 1 ? 'y' : 'ies'} in range`;
+  $('#bkStatus').textContent = db.lastBackup ? 'Last backup ' + new Date(db.lastBackup).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'No backup yet';
+}
+['#x-from', '#x-to'].forEach(s => $(s).addEventListener('input', renderExport));
+
+function refLine(r) { return [r.name, r.rev, r.tool ? `(${r.tool})` : '', r.link].filter(Boolean).join(' '); }
+function reportHtml(entries, withImages) {
+  const s = db.settings, total = sum(entries, e => e.hours);
+  const from = $('#x-from').value, to = $('#x-to').value;
+  const meta = [
+    ['Name', s.name], ['Graduate Engineer registration', [s.regNo, s.regDate ? fmtShort(s.regDate) : ''].filter(Boolean).join(', ')],
+    ['Supervisor', [s.supervisor, s.supNo].filter(Boolean).join(', ')], ['Employer', s.employer],
+    ['Period covered', `${from ? fmtShort(from) : 'Start'} to ${to ? fmtShort(to) : 'today'}`],
+    ['Total hours', String(num(total))], ['Entries', String(entries.length)]
+  ].filter(r => r[1]);
+  let h = `<div class="doc"><h1>Professional experience logbook</h1><table class="meta">${meta.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`;
+  h += `<h2>Competency coverage</h2><table><tr><th>Competency</th><th style="width:14%">Entries</th><th style="width:14%">Hours</th></tr>${coverage(entries).map(c => `<tr><td>${esc(c.name)}</td><td>${c.count}</td><td>${num(c.hours)}</td></tr>`).join('')}</table>`;
+  const groups = new Map();
+  entries.forEach(e => { const k = monthKey(e.date); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); });
+  groups.forEach((arr, k) => {
+    h += `<h2>${esc(monthLabel(k))}</h2><table><tr><th style="width:13%">Date</th><th style="width:8%">Hours</th><th>Activity</th><th style="width:22%">Competencies</th></tr>`;
+    arr.forEach(e => {
+      const parts = entryParts(e).map(([l, t]) => `<div>${l ? `<span class="lbl">${esc(l)}${/\?$/.test(l) ? '' : ':'}</span> ` : ''}${nl(t)}</div>`).join('');
+      const imgs = withImages ? e.files.filter(isImg).map(f => `<img data-fid="${esc(f.id)}" alt="${esc(f.name)}">`).join('') : '';
+      const others = e.files.filter(f => !(withImages && isImg(f)));
+      const refs = e.refs.map(r => `<div class="small"><span class="lbl">Reference:</span> ${esc(refLine(r))}</div>`).join('');
+      const names = others.length ? `<div class="small"><span class="lbl">Attached files:</span> ${esc(others.map(f => f.name).join(', '))}</div>` : '';
+      h += `<tr><td>${esc(fmtShort(e.date))}</td><td>${num(e.hours)}</td><td>${e.project ? `<div class="proj">${esc(e.project)}</div>` : ''}${e.type === 'quick' ? '' : `<div class="lbl">${esc(entryTitle(e))}</div>`}${parts}${refs}${imgs}${names}</td><td>${esc(e.tags.join('; '))}</td></tr>`;
+    });
+    h += `<tr class="tot"><td>Total</td><td>${num(sum(arr, e => e.hours))}</td><td colspan="2"></td></tr></table>`;
+    h += `<p class="sign">Supervisor: ______________________ &nbsp; Signature: ______________________ &nbsp; Date: ______________</p>`;
+    if (db.signed[k]) h += `<p class="small">Marked as reviewed with supervisor in EngLog on ${esc(fmtShort(db.signed[k]))}.</p>`;
+  });
+  return h + '</div>';
+}
+function fileBase() {
+  return 'EngLog_' + ((db.settings.name || 'logbook').trim().replace(/[^\w]+/g, '_')) + '_' + ($('#x-from').value || 'start') + '_to_' + ($('#x-to').value || 'today');
+}
+function needEntries() { const r = range(); if (!r.length) { toast('No entries in this date range.', true); return null; } return r; }
+
+/* ---- real .docx writer (no libraries) ---- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files, mime) {
+  const enc = new TextEncoder(), chunks = [], central = []; let off = 0;
+  const now = new Date(), dt = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate(), tm = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  for (const f of files) {
+    const nb = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true); lh.setUint16(10, tm, true); lh.setUint16(12, dt, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, sz, true); lh.setUint32(22, sz, true); lh.setUint16(26, nb.length, true); lh.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(lh.buffer), nb, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, tm, true); ch.setUint16(14, dt, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, sz, true); ch.setUint32(24, sz, true); ch.setUint16(28, nb.length, true); ch.setUint32(42, off, true);
+    central.push(new Uint8Array(ch.buffer), nb);
+    off += 30 + nb.length + sz;
+  }
+  const cdSize = central.reduce((t, c) => t + c.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], { type: mime });
+}
+const XE = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function wRun(text, o = {}) {
+  const rpr = (o.b ? '<w:b/>' : '') + (o.i ? '<w:i/>' : '') + (o.color ? `<w:color w:val="${o.color}"/>` : '') + (o.sz ? `<w:sz w:val="${o.sz}"/>` : '');
+  return String(text).split('\n').map((t, i) => `<w:r>${rpr ? `<w:rPr>${rpr}</w:rPr>` : ''}${i ? '<w:br/>' : ''}<w:t xml:space="preserve">${XE(t)}</w:t></w:r>`).join('');
+}
+function wPara(inner, o = {}) {
+  const ppr = (o.style ? `<w:pStyle w:val="${o.style}"/>` : '') + (o.keepNext ? '<w:keepNext/>' : '')
+    + (o.before != null || o.after != null ? `<w:spacing${o.before != null ? ` w:before="${o.before}"` : ''}${o.after != null ? ` w:after="${o.after}"` : ''}/>` : '');
+  return `<w:p>${ppr ? `<w:pPr>${ppr}</w:pPr>` : ''}${inner}</w:p>`;
+}
+function wTable(widths, rows, o = {}) {
+  const line = c => `w:val="single" w:sz="4" w:space="0" w:color="${c}"`;
+  const borders = o.plain
+    ? `<w:tblBorders><w:insideH ${line('DDDDDD')}/><w:bottom ${line('DDDDDD')}/></w:tblBorders>`
+    : `<w:tblBorders><w:top ${line('888888')}/><w:left ${line('888888')}/><w:bottom ${line('888888')}/><w:right ${line('888888')}/><w:insideH ${line('888888')}/><w:insideV ${line('888888')}/></w:tblBorders>`;
+  let x = `<w:tbl><w:tblPr><w:tblW w:w="${widths.reduce((a, b) => a + b, 0)}" w:type="dxa"/>${borders}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+  rows.forEach(r => {
+    x += `<w:tr><w:trPr>${r.noSplit === false ? '' : '<w:cantSplit/>'}${r.header ? '<w:tblHeader/>' : ''}</w:trPr>`;
+    let ci = 0;
+    r.cells.forEach(c => {
+      const span = c.span || 1, w = widths.slice(ci, ci + span).reduce((a, b) => a + b, 0); ci += span;
+      x += `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${span > 1 ? `<w:gridSpan w:val="${span}"/>` : ''}${c.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${c.fill}"/>` : ''}</w:tcPr>${c.xml || wPara('')}</w:tc>`;
+    });
+    x += '</w:tr>';
+  });
+  return x + '</w:tbl>';
+}
+async function buildDocx(entries, withImages) {
+  const s = db.settings, total = sum(entries, e => e.hours), from = $('#x-from').value, to = $('#x-to').value;
+  const media = []; let picId = 1;
+  const embedded = new Set();
+  async function imageXml(f) {
+    if (!/^image\/(jpeg|png)$/.test(f.type)) return '';
+    const r = await FDB.get(f.id).catch(() => null); if (!r || !r.blob) return '';
+    let w = f.w, h = f.h;
+    if (!w || !h) { try { const { im, u } = await loadImage(r.blob); w = im.naturalWidth; h = im.naturalHeight; URL.revokeObjectURL(u); } catch (e) { return ''; } }
+    const u8 = new Uint8Array(await r.blob.arrayBuffer());
+    const n = media.length + 1, ext = f.type === 'image/png' ? 'png' : 'jpg', rid = 'rIdImg' + n, name = `image${n}.${ext}`;
+    media.push({ rid, name, u8 }); embedded.add(f.id);
+    const k = Math.min(2952000 / w, 3240000 / h, 9525), cx = Math.round(w * k), cy = Math.round(h * k), id = picId++;
+    const drawing = `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Picture ${id}" descr="${XE(f.name)}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="${XE(name)}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+    return wPara(drawing, { before: 60, after: 60 });
+  }
+  let body = wPara(wRun('Professional experience logbook'), { style: 'Heading1' });
+  const meta = [
+    ['Name', s.name], ['Graduate Engineer registration', [s.regNo, s.regDate ? fmtShort(s.regDate) : ''].filter(Boolean).join(', ')],
+    ['Supervisor', [s.supervisor, s.supNo].filter(Boolean).join(', ')], ['Employer', s.employer],
+    ['Period covered', `${from ? fmtShort(from) : 'Start'} to ${to ? fmtShort(to) : 'today'}`], ['Total hours', String(num(total))], ['Entries', String(entries.length)]
+  ].filter(r => r[1]);
+  body += wTable([2900, 6738], meta.map(([k, v]) => ({ cells: [{ xml: wPara(wRun(k, { b: true })) }, { xml: wPara(wRun(v)) }] })), { plain: true });
+  body += wPara(wRun('Competency coverage'), { style: 'Heading2' });
+  body += wTable([6838, 1400, 1400], [{ header: true, cells: ['Competency', 'Entries', 'Hours'].map(t => ({ fill: 'E6ECF5', xml: wPara(wRun(t, { b: true })) })) },
+    ...coverage(entries).map(c => ({ cells: [{ xml: wPara(wRun(c.name)) }, { xml: wPara(wRun(String(c.count))) }, { xml: wPara(wRun(String(num(c.hours)))) }] }))]);
+  const groups = new Map();
+  entries.forEach(e => { const k = monthKey(e.date); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); });
+  for (const [k, arr] of groups) {
+    body += wPara(wRun(monthLabel(k)), { style: 'Heading2' });
+    const rows = [{ header: true, cells: ['Date', 'Hours', 'Activity', 'Competencies'].map(t => ({ fill: 'E6ECF5', xml: wPara(wRun(t, { b: true })) })) }];
+    for (const e of arr) {
+      let c = '';
+      if (e.project) c += wPara(wRun(e.project, { i: true, color: '555555' }));
+      if (e.type !== 'quick') c += wPara(wRun(entryTitle(e), { b: true }));
+      entryParts(e).forEach(([l, t]) => { c += wPara((l ? wRun(l + (/\?$/.test(l) ? ' ' : ': '), { b: true }) : '') + wRun(t)); });
+      e.refs.forEach(r => { c += wPara(wRun('Reference: ', { b: true, sz: 19 }) + wRun(refLine(r), { sz: 19 })); });
+      if (withImages) for (const f of e.files) { if (isImg(f)) c += await imageXml(f); }
+      const others = e.files.filter(f => !embedded.has(f.id));
+      if (others.length) c += wPara(wRun('Attached files: ', { b: true, sz: 19 }) + wRun(others.map(f => f.name).join(', '), { sz: 19 }));
+      rows.push({ noSplit: !e.files.length, cells: [{ xml: wPara(wRun(fmtShort(e.date))) }, { xml: wPara(wRun(String(num(e.hours)))) }, { xml: c || wPara('') }, { xml: wPara(wRun(e.tags.join('; '))) }] });
+    }
+    rows.push({ cells: [{ fill: 'F2F2F2', xml: wPara(wRun('Total', { b: true })) }, { fill: 'F2F2F2', xml: wPara(wRun(String(num(sum(arr, e => e.hours))), { b: true })) }, { span: 2, fill: 'F2F2F2', xml: wPara('') }] });
+    body += wTable([1300, 800, 5338, 2200], rows);
+    body += wPara(wRun('Supervisor: ______________________    Signature: ______________________    Date: ______________', { sz: 20 }), { before: 200, after: 200 });
+    if (db.signed[k]) body += wPara(wRun(`Marked as reviewed with supervisor in EngLog on ${fmtShort(db.signed[k])}.`, { sz: 18, color: '555555' }));
+  }
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+  const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}<w:sectPr><w:footerReference w:type="default" r:id="rIdFooter"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="en-GB"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="60" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="0" w:after="160"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="17202E"/><w:sz w:val="40"/><w:szCs w:val="40"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="8" w:space="2" w:color="1B4A99"/></w:pBdr><w:spacing w:before="320" w:after="120"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:color w:val="1B4A99"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style></w:styles>`;
+  const fr = o => `<w:r><w:rPr><w:sz w:val="16"/><w:color w:val="666666"/></w:rPr>${o}</w:r>`;
+  const footerXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${W}><w:p><w:pPr><w:jc w:val="center"/></w:pPr>${fr(`<w:t xml:space="preserve">${XE('EngLog logbook' + (s.name ? ' - ' + s.name : '') + ' - page ')}</w:t>`)}${fr('<w:fldChar w:fldCharType="begin"/>')}${fr('<w:instrText xml:space="preserve"> PAGE </w:instrText>')}${fr('<w:fldChar w:fldCharType="separate"/>')}${fr('<w:t>1</w:t>')}${fr('<w:fldChar w:fldCharType="end"/>')}</w:p></w:ftr>`;
+  const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdFooter" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>${media.map(m => `<Relationship Id="${m.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${m.name}"/>`).join('')}</Relationships>`;
+  const types = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+  const enc = new TextEncoder();
+  const files = [
+    { name: '[Content_Types].xml', data: enc.encode(types) }, { name: '_rels/.rels', data: enc.encode(rootRels) },
+    { name: 'word/document.xml', data: enc.encode(documentXml) }, { name: 'word/styles.xml', data: enc.encode(stylesXml) },
+    { name: 'word/footer1.xml', data: enc.encode(footerXml) }, { name: 'word/_rels/document.xml.rels', data: enc.encode(rels) },
+    ...media.map(m => ({ name: 'word/media/' + m.name, data: m.u8 }))
+  ];
+  return makeZip(files, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
+
+$('#x-word').addEventListener('click', async () => {
+  const r = needEntries(); if (!r) return;
+  const btn = $('#x-word'), label = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing...';
+  try { download(await buildDocx(r, $('#x-img').checked), fileBase() + '.docx'); toast('Word file downloaded.'); }
+  catch (e) { toast('Could not build the Word file.', true); }
+  finally { btn.disabled = false; btn.textContent = label; }
+});
+$('#x-print').addEventListener('click', async () => {
+  const r = needEntries(); if (!r) return;
+  const area = $('#printArea'); area.innerHTML = `<style>${DOC_CSS}</style>${reportHtml(r, $('#x-img').checked)}`;
+  const urls = [];
+  await Promise.all($$('img[data-fid]', area).map(async img => {
+    try { const rec = await FDB.get(img.dataset.fid); if (rec && rec.blob) { const u = URL.createObjectURL(rec.blob); urls.push(u); img.src = u; await img.decode().catch(() => {}); } } catch (e) {}
+  }));
+  const done = () => { urls.forEach(u => URL.revokeObjectURL(u)); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+});
+$('#x-csv').addEventListener('click', () => {
+  const r = needEntries(); if (!r) return;
+  const safe = v => { v = String(v ?? ''); return /^[=+\-@\t\r]/.test(v) ? "'" + v : v; };
+  const rows = [['Date', 'Hours', 'Project', 'Type', 'Title', 'Details', 'Competencies', 'Attached files', 'References']];
+  r.forEach(e => rows.push([e.date, e.hours, e.project, TYPE_LABEL[e.type], e.type === 'quick' ? '' : e.title,
+    entryParts(e).map(([l, t]) => (l ? l + ': ' : '') + t).join('\n'), e.tags.join('; '), e.files.map(f => f.name).join('; '), e.refs.map(refLine).join('; ')]));
+  const csv = rows.map(row => row.map(c => `"${safe(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  download(new Blob(['﻿', csv], { type: 'text/csv' }), fileBase() + '.csv');
+  toast('CSV downloaded.');
+});
+
+/* ---- backup and import ---- */
+$('#x-backup').addEventListener('click', async () => {
+  const btn = $('#x-backup'), label = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing...';
+  try {
+    const withFiles = $('#x-bkfiles').checked;
+    const payload = Object.assign({ app: 'englog', version: 2, exportedAt: new Date().toISOString() }, db);
+    let missing = 0;
+    if (withFiles) {
+      const bytes = sum(db.entries, e => sum(e.files, f => f.size));
+      if (bytes > 200 * 1048576) { toast('Your files are too big for one backup (over 200 MB). Untick "Include photos and files" and keep the originals separately.', true); return; }
+      const files = {};
+      for (const e of db.entries) for (const f of e.files) {
+        if (files[f.id]) continue;
+        const r = await FDB.get(f.id).catch(() => null);
+        if (r && r.blob) files[f.id] = { name: r.name, type: r.type, data: await blobToDataURL(r.blob) }; else missing++;
+      }
+      payload.files = files;
+    }
+    db.lastBackup = Date.now(); payload.lastBackup = db.lastBackup; save();
+    download(new Blob([JSON.stringify(payload, null, withFiles ? 0 : 2)], { type: 'application/json' }), `englog-backup-${todayISO()}.json`);
+    renderExport(); renderBanner();
+    toast(missing ? `Backup downloaded, but ${missing} file${missing === 1 ? ' was' : 's were'} missing on this device.` : 'Backup downloaded. Keep it somewhere safe.', !!missing);
+  } catch (e) { toast('Could not create the backup.', true); }
+  finally { btn.disabled = false; btn.textContent = label; }
+});
+$('#x-import').addEventListener('change', ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  const rd = new FileReader();
+  rd.onerror = () => toast('Could not read that file.', true);
+  rd.onload = async () => {
+    let d;
+    try { d = JSON.parse(rd.result); } catch (e) { toast('That file is not a valid EngLog backup.', true); return; }
+    if (!d || !Array.isArray(d.entries)) { toast('That file is not a valid EngLog backup.', true); return; }
+    let added = 0, updated = 0, fAdded = 0, fMissing = 0;
+    const store = d.files && typeof d.files === 'object' ? d.files : {};
+    for (const inc of d.entries.map(cleanEntry).filter(Boolean)) {
+      const i = db.entries.findIndex(x => x.id === inc.id);
+      if (i < 0) { db.entries.push(inc); added++; }
+      else if (inc.updatedAt > db.entries[i].updatedAt) { db.entries[i] = inc; updated++; }
+      else continue;
+      for (const fl of inc.files) {
+        const have = await FDB.get(fl.id).catch(() => null);
+        if (have) continue;
+        const src = store[fl.id];
+        if (src && typeof src.data === 'string' && src.data.startsWith('data:')) {
+          try { const blob = dataURLToBlob(src.data); await FDB.put({ id: fl.id, name: fl.name, type: fl.type || blob.type, size: blob.size, blob }); fAdded++; } catch (e) { fMissing++; }
+        } else fMissing++;
+      }
+    }
+    if (d.signed && typeof d.signed === 'object') Object.keys(d.signed).forEach(k => { if (!db.signed[k]) db.signed[k] = d.signed[k]; });
+    const s = db.settings, inS = d.settings || {};
+    ['name', 'regNo', 'regDate', 'supervisor', 'supNo', 'employer'].forEach(k => { if (!s[k] && inS[k]) s[k] = inS[k]; });
+    if (JSON.stringify(s.competencies) === JSON.stringify(DEFAULT_COMPETENCIES) && Array.isArray(inS.competencies) && inS.competencies.length) s.competencies = inS.competencies.map(String);
+    save(); renderHeader(); renderBanner(); renderProjects(); renderTagChips(); renderExport();
+    toast(`Imported: ${added} new, ${updated} updated${fAdded ? `, ${fAdded} file${fAdded === 1 ? '' : 's'}` : ''}.${fMissing ? ` ${fMissing} file${fMissing === 1 ? ' was' : 's were'} not in that backup.` : ''}`, !!fMissing && !fAdded);
+  };
+  rd.readAsText(f);
+});
+
+/* ================= Colour themes ================= */
+const THEMES = [
+  { id: 'blueprint', name: 'Blueprint', note: 'Grid paper. Follows your device, light or dark.', sw: ['#f1f4ef', '#1b4a99', '#f5c400', '#0f2747'], bar: '#0f2747' },
+  { id: 'clean', name: 'Clean teal', note: 'Light, airy and simple.', sw: ['#e8eff1', '#0f766e', '#f5a524', '#ffffff'], bar: '#0f766e' },
+  { id: 'forest', name: 'Forest', note: 'Calm green with a gold button.', sw: ['#e7efe5', '#1f6b3a', '#f0c030', '#fbfdfa'], bar: '#1f6b3a' },
+  { id: 'indigo', name: 'Indigo', note: 'Cool and modern.', sw: ['#ecedf9', '#4338ca', '#fbbf24', '#ffffff'], bar: '#4338ca' },
+  { id: 'graphite', name: 'Graphite', note: 'Dark and easy on the eyes at night.', sw: ['#121418', '#79bbff', '#ff9d42', '#1b1f25'], bar: '#1b1f25' }
+];
+const THEME_KEY = 'englog.theme';
+function currentTheme() { try { const t = localStorage.getItem(THEME_KEY); if (THEMES.some(x => x.id === t)) return t; } catch (e) {} return 'blueprint'; }
+function applyTheme(id) {
+  const t = THEMES.find(x => x.id === id) || THEMES[0];
+  if (t.id === 'blueprint') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t.id);
+  $$('meta[name="theme-color"]').forEach((m, i) => m.setAttribute('content', t.id === 'blueprint' ? (i === 0 ? '#f1f4ef' : '#0f2747') : t.bar));
+}
+function renderThemes() {
+  const cur = currentTheme();
+  $('#themeBox').innerHTML = THEMES.map(t => `<button type="button" class="theme" data-theme-id="${t.id}" aria-pressed="${t.id === cur}"><span class="sw">${t.sw.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${esc(t.name)}</b><small>${esc(t.note)}</small></button>`).join('');
+}
+$('#themeBox').addEventListener('click', e => {
+  const b = e.target.closest('[data-theme-id]'); if (!b) return;
+  try { localStorage.setItem(THEME_KEY, b.dataset.themeId); } catch (err) { toast('This window cannot remember your choice, but the theme is applied for now.', true); }
+  applyTheme(b.dataset.themeId); renderThemes();
+});
+
+/* ================= Settings ================= */
+async function renderStorage() {
+  const el = $('#storageInfo'); if (!el) return;
+  try {
+    const est = await navigator.storage.estimate();
+    const p = navigator.storage.persisted ? await navigator.storage.persisted() : null;
+    el.textContent = `Used on this device: ${fmtSize(est.usage || 0)} of about ${fmtSize(est.quota || 0)}.` + (p === true ? ' Protected from automatic clean-up.' : p === false ? ' Not yet protected from automatic clean-up.' : '');
+    $('#persistBtn').hidden = p !== false;
+  } catch (e) { el.textContent = 'Storage details are not available in this browser.'; $('#persistBtn').hidden = true; }
+}
+$('#persistBtn').addEventListener('click', async () => {
+  try { const ok = await navigator.storage.persist(); toast(ok ? 'Your data is now protected.' : 'The browser did not grant protection. Keep regular backups.', !ok); } catch (e) {}
+  renderStorage();
+});
+function renderSettings() {
+  const s = db.settings;
+  $('#s-name').value = s.name; $('#s-reg').value = s.regDate; $('#s-regno').value = s.regNo;
+  $('#s-sup').value = s.supervisor; $('#s-supno').value = s.supNo; $('#s-emp').value = s.employer;
+  $('#s-comp').value = s.competencies.join('\n');
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  $('#installHelp').textContent = ios
+    ? 'In Safari, tap the Share button, then Add to Home Screen. EngLog then opens like an app and works without a connection.'
+    : 'On Android, open the browser menu and choose Install app or Add to Home screen. On a laptop, use the install icon in the address bar. EngLog then works without a connection.';
+  $('#installBtn').hidden = !deferredPrompt;
+  renderThemes(); renderStorage();
+}
+$('#setForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const s = db.settings;
+  s.name = $('#s-name').value.trim(); s.regDate = $('#s-reg').value; s.regNo = $('#s-regno').value.trim();
+  s.supervisor = $('#s-sup').value.trim(); s.supNo = $('#s-supno').value.trim(); s.employer = $('#s-emp').value.trim();
+  const list = [...new Set($('#s-comp').value.split('\n').map(x => x.trim()).filter(Boolean))];
+  s.competencies = list.length ? list : DEFAULT_COMPETENCIES.slice();
+  if (save()) toast('Settings saved.');
+  renderTagChips(); renderSettings();
+});
+$('#s-reset').addEventListener('click', () => { $('#s-comp').value = DEFAULT_COMPETENCIES.join('\n'); toast('Default list restored. Select Save settings to keep it.'); });
+$('#s-erase').addEventListener('click', async () => {
+  if (prompt('This erases every entry, photo, file and setting on this device. Type DELETE to confirm.') !== 'DELETE') return;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  try { await FDB.clear(); } catch (e) {}
+  db = normalize({}); resetForm(false); renderHeader(); renderBanner(); renderProjects(); renderSettings(); toast('All data erased.');
+});
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('#installBtn').hidden = false; });
+$('#installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt(); try { await deferredPrompt.userChoice; } catch (e) {}
+  deferredPrompt = null; $('#installBtn').hidden = true;
+});
+
+/* ================= Start ================= */
+applyTheme(currentTheme());
+resetForm(false);
+renderHeader(); renderBanner(); renderProjects();
+FDB.get('probe').then(() => {}).catch(() => { filesOK = false; renderAttach(); });
+show(location.hash.slice(1) || 'add');
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+})();
+</script>
+</body>
+</html>

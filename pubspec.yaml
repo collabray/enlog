@@ -1,0 +1,52 @@
+name: englog
+description: "EngLog: an engineer's logbook for graduate engineers and EBK registration."
+publish_to: 'none'
+version: 2.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State management & utils
+  provider: ^6.1.2
+  intl: ^0.19.0
+  uuid: ^4.5.1
+  path: ^1.9.0
+
+  # Storage & paths
+  shared_preferences: ^2.3.3
+  path_provider: ^2.1.5
+
+  # Attachments & Media
+  image_picker: ^1.1.2
+  file_picker: ^8.1.4
+  image: ^4.3.0
+
+  # Dictation
+  speech_to_text: ^7.0.0
+
+  # Sharing & opening files
+  share_plus: ^10.1.3
+  open_filex: ^4.6.0
+  url_launcher: ^6.3.1
+
+  # Document Generation
+  archive: ^3.6.1
+  pdf: ^3.11.1
+  printing: ^5.13.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - icons/
