@@ -29,7 +29,7 @@ dependencies:
   image: ^4.3.0
 
   # Dictation
-  speech_to_text: ^7.0.0
+  speech_to_text: 7.0.0
 
   # Sharing & opening files
   share_plus: ^10.1.3
