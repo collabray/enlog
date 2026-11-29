@@ -5,6 +5,14 @@ allprojects {
     }
 }
 
+// Keep SDK versions available to Android library plugins that read them from
+// the root project (including Flutter plugins such as speech_to_text).
+ext {
+    compileSdkVersion = 34
+    minSdkVersion = 21
+    targetSdkVersion = 34
+}
+
 rootProject.buildDir = '../build'
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
