@@ -24,8 +24,8 @@ class AppState extends ChangeNotifier {
   String _themeKey = 'blueprint';
   bool _isLoading = true;
   String? _storageError;
+  bool _backupReminderDismissed = false;
 
-  // Computed caches
   List<String> get allTags {
     final seen = <String>{};
     seen.addAll(_settings.competencies);
@@ -50,7 +50,6 @@ class AppState extends ChangeNotifier {
     return seen;
   }
 
-  // Getters
   List<LogEntry> get entries => _entries;
   UserSettings get settings => _settings;
   Map<String, String> get signed => _signed;
@@ -59,7 +58,6 @@ class AppState extends ChangeNotifier {
   String get themeKey => _themeKey;
   bool get isLoading => _isLoading;
   String? get storageError => _storageError;
-
   AppThemeDefinition get currentTheme => EngLogTheme.fromKey(_themeKey);
 
   double get totalHours => _entries.fold(0.0, (sum, e) => sum + e.hours);
@@ -68,7 +66,7 @@ class AppState extends ChangeNotifier {
   int get evidenceFilesCount => _entries.fold<int>(0, (s, e) => s + e.files.length);
 
   bool get needsBackupReminder {
-    if (_entries.length < 5) return false;
+    if (_backupReminderDismissed || _entries.length < 5) return false;
     if (_lastBackup == null) return true;
     return DateTime.now().millisecondsSinceEpoch - _lastBackup! > 30 * 86400 * 1000;
   }
@@ -84,8 +82,7 @@ class AppState extends ChangeNotifier {
       }
     }
 
-    final todayKey = _isoDate(d);
-    if (!days.contains(todayKey)) {
+    if (!days.contains(_isoDate(d))) {
       d = d.subtract(const Duration(days: 1));
       while (!isWeekday(d)) {
         d = d.subtract(const Duration(days: 1));
@@ -114,31 +111,21 @@ class AppState extends ChangeNotifier {
 
   static String get todayIso => _isoDate(DateTime.now());
 
-  // --- Initialization ---
-
   Future<void> initialize() async {
     _isLoading = true;
     notifyListeners();
-
     await StorageService.instance.init();
-
-    // Load theme
     final prefs = await SharedPreferences.getInstance();
     _themeKey = prefs.getString(AppConstants.themeKey) ?? 'blueprint';
-
-    // Load data
     final data = await StorageService.instance.loadData();
     _entries = List<LogEntry>.from(data.entries);
     _settings = data.settings;
     _signed = Map<String, String>.from(data.signed);
     _lastBackup = data.lastBackup;
     _lastHours = data.lastHours;
-
     _isLoading = false;
     notifyListeners();
   }
-
-  // --- Persistence ---
 
   Future<bool> _persist() async {
     final data = StorageData(
@@ -158,7 +145,15 @@ class AppState extends ChangeNotifier {
     return ok;
   }
 
-  // --- Entry CRUD ---
+  void clearStorageError() {
+    _storageError = null;
+    notifyListeners();
+  }
+
+  void dismissBackupReminder() {
+    _backupReminderDismissed = true;
+    notifyListeners();
+  }
 
   Future<bool> saveEntry(LogEntry entry) async {
     final idx = _entries.indexWhere((e) => e.id == entry.id);
@@ -189,8 +184,6 @@ class AppState extends ChangeNotifier {
 
   String generateEntryId() => _uuid.v4();
 
-  // --- Signing months ---
-
   Future<void> setMonthSigned(String monthKey, bool isSigned) async {
     if (isSigned) {
       _signed[monthKey] = todayIso;
@@ -201,16 +194,12 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // --- Settings ---
-
   Future<bool> saveSettings(UserSettings newSettings) async {
     _settings = newSettings;
     final ok = await _persist();
     notifyListeners();
     return ok;
   }
-
-  // --- Theme ---
 
   Future<void> setTheme(String themeKey) async {
     _themeKey = themeKey;
@@ -219,27 +208,22 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // --- Backup tracking ---
-
   Future<void> markBackupDone() async {
     _lastBackup = DateTime.now().millisecondsSinceEpoch;
+    _backupReminderDismissed = false;
     await _persist();
     notifyListeners();
   }
 
-  // --- Import ---
-
   Future<BackupResult> importBackup(Uint8List fileBytes) async {
     final entriesCopy = List<LogEntry>.from(_entries);
     final signedCopy = Map<String, String>.from(_signed);
-
     final result = await BackupService.importBackup(
       fileBytes: fileBytes,
       currentEntries: entriesCopy,
       currentSettings: _settings,
       currentSigned: signedCopy,
     );
-
     if (!result.hasError) {
       _entries = entriesCopy;
       _signed = signedCopy;
@@ -249,8 +233,6 @@ class AppState extends ChangeNotifier {
     return result;
   }
 
-  // --- Erase ---
-
   Future<void> eraseAllData() async {
     await StorageService.instance.eraseAllData();
     _entries = [];
@@ -259,10 +241,9 @@ class AppState extends ChangeNotifier {
     _lastBackup = null;
     _lastHours = 8.0;
     _storageError = null;
+    _backupReminderDismissed = false;
     notifyListeners();
   }
-
-  // --- Coverage for Progress ---
 
   List<CompetencyCoverage> computeCoverage() {
     final names = List<String>.from(_settings.competencies);
@@ -279,23 +260,17 @@ class AppState extends ChangeNotifier {
     }).toList();
   }
 
-  // --- Monthly hours for Progress chart ---
-
   List<MonthlyHours> monthlyHoursLast12() {
     final now = DateTime.now();
     final months = <MonthlyHours>[];
     for (int i = 11; i >= 0; i--) {
       final d = DateTime(now.year, now.month - i, 1);
       final key = '${d.year}-${d.month.toString().padLeft(2, '0')}';
-      final hours = _entries
-          .where((e) => e.monthKey == key)
-          .fold<double>(0.0, (s, e) => s + e.hours);
+      final hours = _entries.where((e) => e.monthKey == key).fold<double>(0.0, (s, e) => s + e.hours);
       months.add(MonthlyHours(monthKey: key, hours: hours, isCurrent: i == 0));
     }
     return months;
   }
-
-  // --- Three-year timeline ---
 
   ThreeYearProgress? threeYearProgress() {
     if (_settings.regDate.isEmpty) return null;
@@ -307,29 +282,17 @@ class AppState extends ChangeNotifier {
       final total = end.difference(start).inDays;
       final elapsed = nowNoon.difference(start).inDays + 1;
       final pct = ((nowNoon.millisecondsSinceEpoch - start.millisecondsSinceEpoch) /
-              (end.millisecondsSinceEpoch - start.millisecondsSinceEpoch))
-          .clamp(0.0, 1.0);
-      return ThreeYearProgress(
-        start: start,
-        end: end,
-        now: nowNoon,
-        totalDays: total,
-        elapsedDays: elapsed,
-        progress: pct,
-      );
+              (end.millisecondsSinceEpoch - start.millisecondsSinceEpoch)).clamp(0.0, 1.0);
+      return ThreeYearProgress(start: start, end: end, now: nowNoon, totalDays: total, elapsedDays: elapsed, progress: pct);
     } catch (_) {
       return null;
     }
   }
 
-  // --- Weekly review (quick entries in last 7 days) ---
-
   List<LogEntry> get weeklyQuickEntries {
     final cutoff = DateTime.now().subtract(const Duration(days: 6));
     final cutoffStr = _isoDate(cutoff);
-    return _entries
-        .where((e) => e.type == EntryType.quick && e.date.compareTo(cutoffStr) >= 0)
-        .toList()
+    return _entries.where((e) => e.type == EntryType.quick && e.date.compareTo(cutoffStr) >= 0).toList()
       ..sort((a, b) => b.date.compareTo(a.date) != 0 ? b.date.compareTo(a.date) : b.createdAt.compareTo(a.createdAt));
   }
 
@@ -342,10 +305,7 @@ class AppState extends ChangeNotifier {
   List<String> matchTagsForKeywords(List<String> keywords) {
     final out = <String>[];
     for (final kw in keywords) {
-      final match = _settings.competencies.firstWhere(
-        (c) => c.toLowerCase().contains(kw),
-        orElse: () => '',
-      );
+      final match = _settings.competencies.firstWhere((c) => c.toLowerCase().contains(kw), orElse: () => '');
       if (match.isNotEmpty && !out.contains(match)) out.add(match);
     }
     return out;
@@ -357,22 +317,14 @@ class CompetencyCoverage {
   final int count;
   final double hours;
   final String lastDate;
-
-  const CompetencyCoverage({
-    required this.name,
-    required this.count,
-    required this.hours,
-    required this.lastDate,
-  });
+  const CompetencyCoverage({required this.name, required this.count, required this.hours, required this.lastDate});
 }
 
 class MonthlyHours {
   final String monthKey;
   final double hours;
   final bool isCurrent;
-
   const MonthlyHours({required this.monthKey, required this.hours, required this.isCurrent});
-
   String get label {
     try {
       final dt = DateTime.parse('$monthKey-01');
@@ -390,16 +342,7 @@ class ThreeYearProgress {
   final int totalDays;
   final int elapsedDays;
   final double progress;
-
-  const ThreeYearProgress({
-    required this.start,
-    required this.end,
-    required this.now,
-    required this.totalDays,
-    required this.elapsedDays,
-    required this.progress,
-  });
-
+  const ThreeYearProgress({required this.start, required this.end, required this.now, required this.totalDays, required this.elapsedDays, required this.progress});
   bool get hasStarted => now.isAfter(start) || now.isAtSameMomentAs(start);
   bool get isComplete => now.isAfter(end) || now.isAtSameMomentAs(end);
   int get daysRemaining => totalDays - elapsedDays;

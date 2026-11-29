@@ -1,6 +1,7 @@
 class AppConstants {
   static const String appKey = 'englog.v1';
   static const String themeKey = 'englog.theme';
+  static const String appVersion = '2.0.0';
 
   static const List<String> defaultCompetencies = [
     'Technical knowledge and application',
@@ -12,7 +13,7 @@ class AppConstants {
     'Professional development (CPD)',
   ];
 
-  static const int maxFileSizeBytes = 15 * 1024 * 1024; // 15 MB
+  static const int maxFileSizeBytes = 15 * 1024 * 1024;
   static const int maxFilesPerEntry = 12;
   static const int maxRefsPerEntry = 20;
   static const int maxImageDimension = 2000;
@@ -40,46 +41,14 @@ class AppConstants {
   };
 
   static const List<EntryTemplate> templates = [
-    EntryTemplate(
-      name: 'Site visit',
-      keywords: ['technical', 'safety'],
-      text: 'Site visit: \nPurpose: \nWhat I saw or measured: \nProblems found and what was done: \nPeople I worked with: ',
-    ),
-    EntryTemplate(
-      name: 'Inspection',
-      keywords: ['technical', 'safety'],
-      text: 'Inspection of: \nStandard or checklist used: \nFindings: \nCorrective action or recommendation: ',
-    ),
-    EntryTemplate(
-      name: 'Test or commissioning',
-      keywords: ['technical'],
-      text: 'Test of: \nProcedure followed: \nReadings or results: \nPass or fail, and next step: ',
-    ),
-    EntryTemplate(
-      name: 'Meeting',
-      keywords: ['communication', 'management'],
-      text: 'Meeting with: \nTopic: \nDecisions made: \nMy actions: ',
-    ),
-    EntryTemplate(
-      name: 'Safety talk or audit',
-      keywords: ['safety'],
-      text: 'Activity: \nHazards identified: \nControls put in place: \nFollow-up: ',
-    ),
-    EntryTemplate(
-      name: 'Report or document',
-      keywords: ['communication'],
-      text: 'Document: \nMy part: \nWho reviewed it: \nWhat I learnt: ',
-    ),
-    EntryTemplate(
-      name: 'Training or reading',
-      keywords: ['development'],
-      text: 'Course, standard or book: \nKey points I learnt: \nHow I will use it at work: ',
-    ),
-    EntryTemplate(
-      name: 'Design work',
-      keywords: ['design'],
-      text: 'Design task: \nRequirement: \nWhat I produced (drawing, model, calculation): \nOpen questions: ',
-    ),
+    EntryTemplate(name: 'Site visit', keywords: ['technical', 'safety'], text: 'Site visit: \nPurpose: \nWhat I saw or measured: \nProblems found and what was done: \nPeople I worked with: '),
+    EntryTemplate(name: 'Inspection', keywords: ['technical', 'safety'], text: 'Inspection of: \nStandard or checklist used: \nFindings: \nCorrective action or recommendation: '),
+    EntryTemplate(name: 'Test or commissioning', keywords: ['technical'], text: 'Test of: \nProcedure followed: \nReadings or results: \nPass or fail, and next step: '),
+    EntryTemplate(name: 'Meeting', keywords: ['communication', 'management'], text: 'Meeting with: \nTopic: \nDecisions made: \nMy actions: '),
+    EntryTemplate(name: 'Safety talk or audit', keywords: ['safety'], text: 'Activity: \nHazards identified: \nControls put in place: \nFollow-up: '),
+    EntryTemplate(name: 'Report or document', keywords: ['communication'], text: 'Document: \nMy part: \nWho reviewed it: \nWhat I learnt: '),
+    EntryTemplate(name: 'Training or reading', keywords: ['development'], text: 'Course, standard or book: \nKey points I learnt: \nHow I will use it at work: '),
+    EntryTemplate(name: 'Design work', keywords: ['design'], text: 'Design task: \nRequirement: \nWhat I produced (drawing, model, calculation): \nOpen questions: '),
   ];
 }
 
@@ -87,10 +56,5 @@ class EntryTemplate {
   final String name;
   final List<String> keywords;
   final String text;
-
-  const EntryTemplate({
-    required this.name,
-    required this.keywords,
-    required this.text,
-  });
+  const EntryTemplate({required this.name, required this.keywords, required this.text});
 }
