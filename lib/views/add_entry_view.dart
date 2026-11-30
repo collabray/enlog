@@ -76,7 +76,25 @@ class AddEntryViewState extends State<AddEntryView> {
 
   Future<void> _initStt() async {
     if (kIsWeb) return;
-    final available = await _stt.initialize();
+    final available = await _stt.initialize(
+      onStatus: (status) {
+        // 'done' or 'notListening' means the engine stopped on its own
+        if (status == SpeechToText.doneStatus ||
+            status == SpeechToText.notListeningStatus) {
+          if (mounted) setState(() => _listeningKey = null);
+        }
+      },
+      onError: (error) {
+        if (mounted) {
+          setState(() => _listeningKey = null);
+          // Only show a toast for real errors, not the benign "no match" error
+          if (error.errorMsg != 'error_no_match') {
+            ToastService.show(context, 'Dictation stopped: ${error.errorMsg}',
+                isError: true);
+          }
+        }
+      },
+    );
     if (mounted) setState(() => _sttAvailable = available);
   }
 
@@ -220,25 +238,37 @@ class AddEntryViewState extends State<AddEntryView> {
       return;
     }
     await _stopListening();
-    final started = await _stt.listen(
-      onResult: (result) {
-        if (result.finalResult && result.recognizedWords.isNotEmpty) {
+    try {
+      await _stt.listen(
+        onResult: (result) {
+          // Append every partial result so the user sees live feedback, then
+          // let the final result overwrite to avoid duplicates.
           final ctrl = _sectionCtrls[sectionKey];
-          if (ctrl != null) {
+          if (ctrl == null || result.recognizedWords.isEmpty) return;
+          if (result.finalResult) {
             final cur = ctrl.text;
             final add = result.recognizedWords;
-            ctrl.text = (cur.isNotEmpty && !cur.endsWith(' ')) ? '$cur $add ' : '$cur$add ';
+            ctrl.text =
+                (cur.isNotEmpty && !cur.endsWith(' ')) ? '$cur $add ' : '$cur$add ';
             ctrl.selection = TextSelection.collapsed(offset: ctrl.text.length);
           }
-        }
-      },
-      localeId: 'en_KE',
-    );
-    if (started) {
-      setState(() => _listeningKey = sectionKey);
-      ToastService.show(context, 'Listening. Tap the microphone again to stop.');
-    } else {
-      ToastService.show(context, 'Could not start dictation.', isError: true);
+        },
+        // Allow up to 3 minutes of continuous dictation; pause detection at 5 s.
+        listenFor: const Duration(minutes: 3),
+        pauseFor: const Duration(seconds: 5),
+        // Use device locale so it works on all devices without a hard-coded locale
+        localeId: null,
+        partialResults: true,
+        cancelOnError: false,
+      );
+      if (_stt.isListening) {
+        setState(() => _listeningKey = sectionKey);
+        ToastService.show(context, 'Listening… tap the microphone again to stop.');
+      } else {
+        ToastService.show(context, 'Could not start dictation.', isError: true);
+      }
+    } catch (e) {
+      ToastService.show(context, 'Dictation unavailable on this device.', isError: true);
     }
   }
 

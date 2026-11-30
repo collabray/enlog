@@ -146,41 +146,41 @@ class _LogoIconPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..style = PaintingStyle.fill;
-    // Background rect
-    paint.color = const Color(0xFF0F2747);
+    // Background rect — use app-bar primary colour (navy in Blueprint)
+    paint.color = const Color(0xFF1A3A6B);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(0, 0, size.width, size.height),
-        const Radius.circular(3),
+        const Radius.circular(4),
       ),
       paint,
     );
-    // Page
-    paint.color = const Color(0xFFF1F4EF);
+    // Page (off-white card)
+    paint.color = const Color(0xFFF4F6FB);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         const Rect.fromLTWH(7, 4, 18, 16),
-        const Radius.circular(1.5),
+        const Radius.circular(2),
       ),
       paint,
     );
-    // Lines
+    // Ruled lines on page
     final linePaint = Paint()
-      ..color = const Color(0xFF1B4A99)
+      ..color = const Color(0xFF3A6EA5)
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
-    canvas.drawLine(const Offset(10, 9), const Offset(22, 9), linePaint);
+    canvas.drawLine(const Offset(10, 9),    const Offset(22, 9),    linePaint);
     canvas.drawLine(const Offset(10, 12.5), const Offset(22, 12.5), linePaint);
-    canvas.drawLine(const Offset(10, 16), const Offset(17, 16), linePaint);
-    // Ruler
+    canvas.drawLine(const Offset(10, 16),   const Offset(17, 16),   linePaint);
+    // Amber ruler accent
     final rulerPaint = Paint()
-      ..color = const Color(0xFFF5C400)
+      ..color = const Color(0xFFF5A623)
       ..strokeWidth = 1.8
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
-    canvas.drawLine(const Offset(4, 27), const Offset(28, 27), rulerPaint);
-    canvas.drawLine(const Offset(4, 24), const Offset(4, 30), rulerPaint);
+    canvas.drawLine(const Offset(4,  27), const Offset(28, 27), rulerPaint);
+    canvas.drawLine(const Offset(4,  24), const Offset(4,  30), rulerPaint);
     canvas.drawLine(const Offset(28, 24), const Offset(28, 30), rulerPaint);
   }
 

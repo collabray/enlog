@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Launch screen for EngLog.
+  Shows the brand navy background with the app logo centred.
+-->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@android:color/white" />
+    <!-- Navy brand background -->
+    <item android:drawable="@color/ic_launcher_background" />
+
+    <!-- Centred app logo (splash_logo.png is 512×512, logo occupies ~50% of canvas) -->
+    <item>
+        <bitmap
+            android:src="@drawable/splash_logo"
+            android:gravity="center"
+            android:tileMode="disabled" />
+    </item>
 </layer-list>

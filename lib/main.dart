@@ -34,7 +34,7 @@ class EngLogApp extends StatelessWidget {
     return Consumer<AppState>(
       builder: (context, state, _) {
         final themeId = state.currentTheme;
-        final isDark = themeId == AppThemeId.graphite;
+        final isDark = themeId.id == AppThemeId.midnight;
 
         return MaterialApp(
           title: 'EngLog',
