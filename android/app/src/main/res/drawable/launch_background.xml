@@ -5,9 +5,9 @@
 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Navy brand background -->
-    <item android:drawable="@color/ic_launcher_background" />
+    <item android:drawable="@drawable/ic_launcher_background" />
 
-    <!-- Centred app logo (splash_logo.png is 512×512, logo occupies ~50% of canvas) -->
+    <!-- Centred app logo (drawable-nodpi prevents density upscaling) -->
     <item>
         <bitmap
             android:src="@drawable/splash_logo"
